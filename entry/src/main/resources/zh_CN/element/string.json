@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "光影扫描"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "智能扫描，轻松管理文档"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "光影扫描"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "用于拍摄文档、证件等进行扫描识别"
+    },
+    {
+      "name": "reason",
+      "value": "用于统计分析设备标识"
+    },
+    {
+      "name": "storage_permission_reason",
+      "value": "用于保存扫描的文档和导出的文件"
+    }
+  ]
+}

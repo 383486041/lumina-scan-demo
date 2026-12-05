@@ -1,0 +1,19 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "numberauth_standard": "file:libs/auth_number_product-v2.0.21-log-online-standard-release.har",
+    "@cashier_alipay/cashiersdk": "15.8.43",
+    "@tencent/wechat_open_sdk": "1.0.16",
+    "@umeng/analytics": "^1.2.11",
+    "@umeng/common": "^1.1.10",
+    "libdocument_detect.so": "file:./src/main/cpp/types/libdocument_detect",
+    "libpdf_edit.so": "file:./src/main/cpp/types/libpdf_edit"
+  },
+  "devDependencies": {},
+  "dynamicDependencies": {}
+}

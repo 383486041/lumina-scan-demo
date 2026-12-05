@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>PDF Preview</title>
+  <style>
+    :root {
+      --page-margin: 12px;
+      --page-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      font-family: sans-serif;
+      overscroll-behavior: contain;
+    }
+    #viewer {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      width: 100%;
+      height: 100vh;
+      align-items: flex-start;
+      padding: 16px 12px 0 12px;
+      box-sizing: border-box;
+    }
+    .page {
+      position: relative;
+      flex-shrink: 0;
+      margin: 0 8px;
+      background: #fff;
+      box-shadow: var(--page-shadow);
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .textLayer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      color: transparent; /* text is selectable but invisible over canvas */
+      mix-blend-mode: multiply;
+      user-select: text;
+      -webkit-user-select: text;
+      pointer-events: none;
+    }
+    .textLayer > span {
+      position: absolute;
+      white-space: pre;
+      transform-origin: 0 0;
+      line-height: 1;
+      pointer-events: all; /* allow selection */
+    }
+    #loading {
+      text-align: center;
+      color: #666;
+      padding: 24px;
+    }
+    body.single-page #viewer {
+      flex-direction: column;
+      overflow: hidden;
+      scroll-snap-type: none;
+      align-items: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    body.single-page .page {
+      margin-left: 0;
+      margin-right: 0;
+      scroll-snap-align: none;
+      scroll-snap-stop: normal;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Loading PDF…</div>
+  <div id="viewer"></div>
+
+  <script src="pdfjs/pdf.min.js"></script>
+  <script src="pdfjs/pdf_viewer.js"></script>
+  <link rel="stylesheet" href="pdfjs/pdf_viewer.css" />
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const file = params.get('file');
+      const singlePageMode = params.get('singlePage') === 'true' || params.get('mode') === 'single';
+      const lockedPageMode = singlePageMode && (params.get('lockPage') === 'true' || params.get('lockPage') === '1');
+
+      const viewer = document.getElementById('viewer');
+      const loading = document.getElementById('loading');
+      if (singlePageMode) {
+        document.body.classList.add('single-page');
+      }
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js';
+
+      // Setup Intersection Observer for tracking current page
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+             const children = Array.from(viewer.children);
+             const index = children.indexOf(entry.target);
+             if (index !== -1 && window.android && window.android.onPageChanged) {
+                 let pageNumber = index + 1;
+                 let totalPages = children.length;
+                 if (singlePageMode) {
+                   const renderedPage = Number(entry.target.getAttribute('data-page-number') || '0');
+                   pageNumber = renderedPage > 0 ? renderedPage : pageNumber;
+                   totalPages = _pdfDoc ? _pdfDoc.numPages : totalPages;
+                 }
+                 window.android.onPageChanged(pageNumber, totalPages);
+             }
+          }
+        });
+      }, { root: viewer, threshold: 0.5 });
+
+      window.prevPage = function() {
+          if (singlePageMode && _pdfDoc) {
+              if (lockedPageMode) return;
+              renderSinglePage(_pdfDoc, getCurrentPageNumber() - 1, true);
+              return;
+          }
+          const width = viewer.clientWidth;
+          viewer.scrollBy({ left: -width, behavior: 'smooth' });
+      };
+
+      window.nextPage = function() {
+          if (singlePageMode && _pdfDoc) {
+              if (lockedPageMode) return;
+              renderSinglePage(_pdfDoc, getCurrentPageNumber() + 1, true);
+              return;
+          }
+          const width = viewer.clientWidth;
+          viewer.scrollBy({ left: width, behavior: 'smooth' });
+      };
+
+      // 跳转到指定页码（1-based index）
+      // smooth参数控制是否平滑滚动，初始加载时使用false
+      window.goToPage = function(pageNum, smooth) {
+          if (singlePageMode && _pdfDoc) {
+              renderSinglePage(_pdfDoc, pageNum, true);
+              return;
+          }
+          const children = Array.from(viewer.children);
+          const total = children.length;
+          if (total === 0) return;
+
+          // 确保页码在有效范围内
+          const targetPage = Math.max(1, Math.min(pageNum, total));
+          const targetIndex = targetPage - 1;
+
+          const targetElement = children[targetIndex];
+          if (targetElement) {
+              // 计算目标滚动位置
+              const scrollLeft = targetElement.offsetLeft - (viewer.clientWidth - targetElement.clientWidth) / 2;
+              if (smooth === true) {
+                  viewer.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+              } else {
+                  // 初始加载时直接跳转，不使用动画
+                  viewer.scrollLeft = scrollLeft;
+              }
+          }
+      };
+
+      // 获取当前总页数
+      window.getTotalPages = function() {
+          return _pdfDoc ? _pdfDoc.numPages : viewer.children.length;
+      };
+
+      if (singlePageMode && !lockedPageMode) {
+        viewer.addEventListener('touchstart', function(event) {
+          if (!event.touches || event.touches.length !== 1) {
+            return;
+          }
+          singlePageTouchStartX = event.touches[0].clientX;
+          singlePageTouchStartY = event.touches[0].clientY;
+        }, { passive: true });
+
+        viewer.addEventListener('touchend', function(event) {
+          if (!_pdfDoc || !event.changedTouches || event.changedTouches.length === 0) {
+            return;
+          }
+          const deltaX = event.changedTouches[0].clientX - singlePageTouchStartX;
+          const deltaY = event.changedTouches[0].clientY - singlePageTouchStartY;
+          const absX = Math.abs(deltaX);
+          const absY = Math.abs(deltaY);
+          if (absX < 48 || absX < absY * 1.4) {
+            return;
+          }
+          if (deltaX < 0) {
+            window.nextPage();
+          } else {
+            window.prevPage();
+          }
+        }, { passive: true });
+      }
+
+      function buildTextRegionPayload(pageNum, pageWidth, pageHeight, rawRegions) {
+        rawRegions.sort(function(a, b) {
+          if (Math.abs(a.centerY - b.centerY) > 4) {
+            return a.centerY - b.centerY;
+          }
+          return a.x - b.x;
+        });
+        const lines = [];
+        for (let i = 0; i < rawRegions.length; i++) {
+          const item = rawRegions[i];
+          let line = null;
+          for (let j = lines.length - 1; j >= 0; j--) {
+            const candidate = lines[j];
+            const tolerance = Math.max(6, Math.max(candidate.height, item.height) * 0.65);
+            if (Math.abs(candidate.centerY - item.centerY) <= tolerance) {
+              line = candidate;
+              break;
+            }
+          }
+          if (!line) {
+            line = {
+              text: item.text,
+              x: item.x,
+              y: item.y,
+              right: item.x + item.width,
+              bottom: item.y + item.height,
+              height: item.height,
+              centerY: item.centerY
+            };
+            lines.push(line);
+          } else {
+            const gap = item.x - line.right;
+            line.text = line.text + (gap > item.height * 0.6 ? ' ' : '') + item.text;
+            line.x = Math.min(line.x, item.x);
+            line.y = Math.min(line.y, item.y);
+            line.right = Math.max(line.right, item.x + item.width);
+            line.bottom = Math.max(line.bottom, item.y + item.height);
+            line.height = Math.max(line.height, item.height);
+            line.centerY = (line.y + line.bottom) / 2;
+          }
+        }
+        const regions = [];
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const width = Math.max(1, line.right - line.x);
+          const height = Math.max(1, line.bottom - line.y);
+          const nx = Math.max(0, Math.min(1, line.x / pageWidth));
+          const ny = Math.max(0, Math.min(1, line.y / pageHeight));
+          const nw = Math.max(0, Math.min(1 - nx, width / pageWidth));
+          const nh = Math.max(0, Math.min(1 - ny, height / pageHeight));
+          if (nw <= 0.001 || nh <= 0.001) {
+            continue;
+          }
+          regions.push({
+            id: 'p' + pageNum + '_r' + i,
+            pageIndex: pageNum - 1,
+            text: line.text,
+            x: nx,
+            y: ny,
+            width: nw,
+            height: nh,
+            confidence: 1,
+            source: 'pdfTextLayer'
+          });
+        }
+        return JSON.stringify({ pageWidth: pageWidth, pageHeight: pageHeight, regions: regions });
+      }
+
+      function buildTextRegionsFromTextContent(pageNum, viewport, textContent) {
+        const rawRegions = [];
+        const items = textContent && textContent.items ? textContent.items : [];
+        const pageWidth = viewport.width || 0;
+        const pageHeight = viewport.height || 0;
+        if (pageWidth <= 0 || pageHeight <= 0) {
+          return JSON.stringify({ pageWidth: 0, pageHeight: 0, regions: [] });
+        }
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const text = (item.str || '').replace(/\s+/g, ' ').trim();
+          if (!text) {
+            continue;
+          }
+          let tx = null;
+          try {
+            tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+          } catch (err) {
+            tx = item.transform || [1, 0, 0, 1, 0, 0];
+          }
+          const fontHeight = Math.max(4, Math.hypot(tx[2], tx[3]) || ((item.height || 8) * viewport.scale));
+          const width = Math.max(2, (item.width || (text.length * fontHeight * 0.5)) * viewport.scale);
+          const height = Math.max(2, fontHeight);
+          const x = Math.max(0, Math.min(pageWidth, tx[4]));
+          const y = Math.max(0, Math.min(pageHeight, tx[5] - height));
+          rawRegions.push({
+            text: text,
+            x: x,
+            y: y,
+            width: Math.max(1, Math.min(width, pageWidth - x)),
+            height: Math.max(1, Math.min(height, pageHeight - y)),
+            centerY: y + height / 2
+          });
+        }
+        return buildTextRegionPayload(pageNum, pageWidth, pageHeight, rawRegions);
+      }
+
+      function buildTextRegionsFromDom(pageNum, pageDiv) {
+        const pageWidth = pageDiv.clientWidth || 0;
+        const pageHeight = pageDiv.clientHeight || 0;
+        if (pageWidth <= 0 || pageHeight <= 0) {
+          return JSON.stringify({ pageWidth: 0, pageHeight: 0, regions: [] });
+        }
+        const pageRect = pageDiv.getBoundingClientRect();
+        const spans = Array.from(pageDiv.querySelectorAll('.textLayer > span'));
+        const rawRegions = [];
+        for (let i = 0; i < spans.length; i++) {
+          const span = spans[i];
+          const text = (span.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!text) {
+            continue;
+          }
+          const rect = span.getBoundingClientRect();
+          const width = rect.width;
+          const height = rect.height;
+          if (width < 2 || height < 2) {
+            continue;
+          }
+          rawRegions.push({
+            text: text,
+            x: rect.left - pageRect.left,
+            y: rect.top - pageRect.top,
+            width: width,
+            height: height,
+            centerY: rect.top - pageRect.top + height / 2
+          });
+        }
+        return buildTextRegionPayload(pageNum, pageWidth, pageHeight, rawRegions);
+      };
+
+      // 渲染单页到预先创建的容器 div 中（保证 DOM 顺序正确）
+      const renderPageInto = (pdf, pageNumber, containerDiv) => {
+        return pdf.getPage(pageNumber).then(page => {
+          // Calculate scale to fit height (CSS pixels)
+          const desiredHeight = window.innerHeight - 24; // padding
+          const unscaledViewport = page.getViewport({ scale: 1.0 });
+          const baseScale = Math.min(desiredHeight / unscaledViewport.height, window.innerWidth / unscaledViewport.width);
+          const scale = baseScale * editorZoomFactor;
+          const viewport = page.getViewport({ scale: scale });
+
+          // High DPI adjustment
+          const outputScale = window.devicePixelRatio || 1;
+
+          containerDiv.style.width = Math.floor(viewport.width) + 'px';
+          containerDiv.style.height = Math.floor(viewport.height) + 'px';
+          containerDiv.setAttribute('data-page-width', String(unscaledViewport.width));
+          containerDiv.setAttribute('data-page-height', String(unscaledViewport.height));
+          containerDiv.setAttribute('data-page-scale', String(scale));
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+
+          // Set actual canvas size (backing store) to scale * devicePixelRatio
+          canvas.width = Math.floor(viewport.width * outputScale);
+          canvas.height = Math.floor(viewport.height * outputScale);
+
+          // Set CSS size to match viewport (logical pixels)
+          canvas.style.width = Math.floor(viewport.width) + 'px';
+          canvas.style.height = Math.floor(viewport.height) + 'px';
+
+          containerDiv.appendChild(canvas);
+
+          const textLayerDiv = document.createElement('div');
+          textLayerDiv.className = 'textLayer';
+          containerDiv.appendChild(textLayerDiv);
+
+          // Transform context to account for high DPI
+          const transform = outputScale !== 1
+            ? [outputScale, 0, 0, outputScale, 0, 0]
+            : null;
+
+          return page.render({
+            canvasContext: ctx,
+            viewport: viewport,
+            transform: transform
+          }).promise.then(() => {
+            return page.getTextContent().then(textContent => {
+              containerDiv.setAttribute('data-text-regions', buildTextRegionsFromTextContent(pageNumber, viewport, textContent));
+              const textLayerTask = pdfjsLib.renderTextLayer({
+                textContent,
+                container: textLayerDiv,
+                viewport,
+                textDivs: []
+              });
+              if (textLayerTask && textLayerTask.promise) {
+                return textLayerTask.promise;
+              }
+              return textLayerTask;
+            });
+          });
+        });
+      };
+
+      // 获取初始页码参数（1-based）
+      const initialPage = parseInt(params.get('page')) || 1;
+      let initialJumpDone = false;
+
+      // 保存 pdf 实例引用，供 renderPageToBase64 使用
+      var _pdfDoc = null;
+      var editorZoomFactor = 1.0;
+      var singlePageCurrentPage = initialPage;
+      var singlePageRenderToken = 0;
+      var singlePageTouchStartX = 0;
+      var singlePageTouchStartY = 0;
+
+      function getCurrentPageNumber() {
+        if (singlePageMode) {
+          if (!_pdfDoc) return Math.max(1, singlePageCurrentPage);
+          return Math.max(1, Math.min(singlePageCurrentPage, _pdfDoc.numPages));
+        }
+        const children = Array.from(viewer.children);
+        if (children.length === 0) return 1;
+        const center = viewer.scrollLeft + viewer.clientWidth / 2;
+        let bestIndex = 0;
+        let bestDistance = Number.MAX_VALUE;
+        for (let i = 0; i < children.length; i++) {
+          const item = children[i];
+          const itemCenter = item.offsetLeft + item.clientWidth / 2;
+          const distance = Math.abs(itemCenter - center);
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            bestIndex = i;
+          }
+        }
+        return bestIndex + 1;
+      }
+
+      function renderSinglePage(pdf, targetPage, notifyNative) {
+        const safeTargetPage = Math.max(1, Math.min(targetPage || 1, pdf.numPages));
+        singlePageCurrentPage = safeTargetPage;
+        singlePageRenderToken += 1;
+        const renderToken = singlePageRenderToken;
+        observer.disconnect();
+        viewer.innerHTML = '';
+
+        const pageDiv = document.createElement('div');
+        pageDiv.className = 'page';
+        pageDiv.setAttribute('data-page-number', String(safeTargetPage));
+        viewer.appendChild(pageDiv);
+        observer.observe(pageDiv);
+
+        return renderPageInto(pdf, safeTargetPage, pageDiv).then(() => {
+          if (renderToken !== singlePageRenderToken) {
+            return;
+          }
+          if (notifyNative && window.android && window.android.onPageChanged) {
+            window.android.onPageChanged(safeTargetPage, pdf.numPages);
+          }
+        }).catch(err => {
+          console.error('[PDF_RENDER] renderSinglePage error: ' + err.message);
+        });
+      }
+
+      function renderAllPages(pdf, targetPage, notifyNative) {
+        if (singlePageMode) {
+          return renderSinglePage(pdf, targetPage, notifyNative);
+        }
+        observer.disconnect();
+        viewer.innerHTML = '';
+        const safeTargetPage = Math.max(1, Math.min(targetPage || 1, pdf.numPages));
+        const pageContainers = [];
+        for (let i = 0; i < pdf.numPages; i++) {
+          const pageDiv = document.createElement('div');
+          pageDiv.className = 'page';
+          viewer.appendChild(pageDiv);
+          observer.observe(pageDiv);
+          pageContainers.push(pageDiv);
+        }
+
+        const tasks = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          tasks.push(renderPageInto(pdf, i, pageContainers[i - 1]));
+        }
+
+        Promise.all(tasks).then(() => {
+          window.goToPage(safeTargetPage, false);
+          if (notifyNative && window.android && window.android.onPageChanged) {
+            window.android.onPageChanged(safeTargetPage, pdf.numPages);
+          }
+        });
+      }
+
+      function startPdfRender(pdfSource) {
+        pdfjsLib.getDocument(pdfSource).promise.then(pdf => {
+          _pdfDoc = pdf;
+          if (loading && loading.parentNode) {
+            loading.remove();
+          }
+
+          const targetPage = Math.max(1, Math.min(initialPage, pdf.numPages));
+          if (singlePageMode) {
+            renderSinglePage(pdf, targetPage, true);
+            return;
+          }
+
+          // 先按顺序创建所有页面的占位 div（保证 DOM 顺序正确）
+          observer.disconnect();
+          viewer.innerHTML = '';
+          const pageContainers = [];
+          for (let i = 0; i < pdf.numPages; i++) {
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'page';
+            viewer.appendChild(pageDiv);
+            observer.observe(pageDiv);
+            pageContainers.push(pageDiv);
+          }
+
+          // 再并行渲染内容到各自的容器中（顺序已由占位 div 保证）
+          const tasks = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            tasks.push(renderPageInto(pdf, i, pageContainers[i - 1]));
+          }
+
+          if (targetPage > 1) {
+            // 占位 div 已经在 DOM 中，可以直接跳转
+            requestAnimationFrame(() => {
+              window.goToPage(targetPage, false);
+              if (window.android && window.android.onPageChanged) {
+                window.android.onPageChanged(targetPage, pdf.numPages);
+              }
+            });
+            initialJumpDone = true;
+          } else {
+            Promise.all(tasks).then(() => {
+              if (window.android && window.android.onPageChanged) {
+                window.android.onPageChanged(1, pdf.numPages);
+              }
+            });
+          }
+        }).catch(err => {
+          loading.innerText = 'Failed to load PDF: ' + err.message;
+          console.error(err);
+        });
+      }
+
+      /** 获取 PDF 总页数 */
+      window.getPdfPageCount = function() {
+        return _pdfDoc ? _pdfDoc.numPages : 0;
+      };
+
+      window.getCurrentPage = function() {
+        return getCurrentPageNumber();
+      };
+
+      window.setEditorZoom = function(nextZoom) {
+        let value = Number(nextZoom);
+        if (!isFinite(value) || value < 1) value = 1;
+        if (value > 2.2) value = 2.2;
+        editorZoomFactor = Math.round(value * 100) / 100;
+        if (_pdfDoc) {
+          const targetPage = getCurrentPageNumber();
+          if (singlePageMode) {
+            renderSinglePage(_pdfDoc, targetPage, true);
+          } else {
+            renderAllPages(_pdfDoc, targetPage, true);
+          }
+        }
+        return String(editorZoomFactor);
+      };
+
+      window.getRenderedPageMetrics = function(pageNum) {
+        try {
+          const requestedPage = Number(pageNum);
+          let pageDiv = null;
+          if (singlePageMode) {
+            pageDiv = requestedPage === singlePageCurrentPage ? viewer.querySelector('.page') : null;
+          } else {
+            const children = Array.from(viewer.children);
+            pageDiv = children[requestedPage - 1];
+          }
+          if (!pageDiv) {
+            return JSON.stringify({ x: 0, y: 0, width: 0, height: 0, scale: 1, pageWidth: 0, pageHeight: 0 });
+          }
+          const viewerRect = viewer.getBoundingClientRect();
+          const pageRect = pageDiv.getBoundingClientRect();
+          const pageWidth = Number(pageDiv.getAttribute('data-page-width') || '0');
+          const pageHeight = Number(pageDiv.getAttribute('data-page-height') || '0');
+          const pageScale = Number(pageDiv.getAttribute('data-page-scale') || '1');
+          return JSON.stringify({
+            x: pageRect.left - viewerRect.left,
+            y: pageRect.top - viewerRect.top,
+            width: pageRect.width,
+            height: pageRect.height,
+            scale: isFinite(pageScale) && pageScale > 0 ? pageScale : 1,
+            pageWidth: isFinite(pageWidth) && pageWidth > 0 ? pageWidth : pageRect.width,
+            pageHeight: isFinite(pageHeight) && pageHeight > 0 ? pageHeight : pageRect.height
+          });
+        } catch (err) {
+          console.error('[PDF_METRICS] getRenderedPageMetrics error: ' + err.message);
+          return JSON.stringify({ x: 0, y: 0, width: 0, height: 0, scale: 1, pageWidth: 0, pageHeight: 0 });
+        }
+      };
+
+      window.getPageTextRegions = function(pageNum) {
+        try {
+          const requestedPage = Number(pageNum);
+          let pageDiv = null;
+          if (singlePageMode) {
+            pageDiv = requestedPage === singlePageCurrentPage ? viewer.querySelector('.page') : null;
+          } else {
+            const children = Array.from(viewer.children);
+            pageDiv = children[requestedPage - 1];
+          }
+          if (!pageDiv) {
+            return JSON.stringify({ pageWidth: 0, pageHeight: 0, regions: [] });
+          }
+          const cached = pageDiv.getAttribute('data-text-regions') || '';
+          if (cached.length > 0) {
+            return cached;
+          }
+          return buildTextRegionsFromDom(requestedPage, pageDiv);
+        } catch (err) {
+          console.error('[PDF_TEXT] getPageTextRegions error: ' + err.message);
+          return JSON.stringify({ pageWidth: 0, pageHeight: 0, regions: [] });
+        }
+      };
+
+      function splitCanvasTextLines(ctx, text, maxWidth) {
+        const source = (text || '').split(/\n/);
+        const lines = [];
+        for (let i = 0; i < source.length; i++) {
+          let current = '';
+          const chars = Array.from(source[i]);
+          for (let j = 0; j < chars.length; j++) {
+            const next = current + chars[j];
+            if (ctx.measureText(next).width > maxWidth && current.length > 0) {
+              lines.push(current);
+              current = chars[j];
+            } else {
+              current = next;
+            }
+          }
+          if (current.length > 0) {
+            lines.push(current);
+          }
+        }
+        return lines.length > 0 ? lines : [''];
+      }
+
+      function drawVisualTextOperation(ctx, canvasWidth, canvasHeight, operation) {
+        const padX = Math.max(2, canvasWidth * 0.002);
+        const padY = Math.max(1, canvasHeight * 0.001);
+        const x = Math.max(0, operation.x * canvasWidth - padX);
+        const y = Math.max(0, operation.y * canvasHeight - padY);
+        const width = Math.min(canvasWidth - x, operation.width * canvasWidth + padX * 2);
+        const height = Math.min(canvasHeight - y, operation.height * canvasHeight + padY * 2);
+        if (width <= 0 || height <= 0) {
+          return;
+        }
+        ctx.save();
+        if (operation.type === 'presetStamp') {
+          const color = operation.color || '#16A34A';
+          const inset = Math.max(2, Math.min(6, Math.min(width, height) * 0.06));
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = inset;
+          if (operation.shape === 'oval') {
+            ctx.beginPath();
+            ctx.ellipse(x + width / 2, y + height / 2, Math.max(1, width / 2 - inset), Math.max(1, height / 2 - inset), 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            const radius = Math.max(3, Math.min(10, Math.min(width, height) * 0.08));
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.stroke();
+          }
+          let stampFontSize = Math.max(10, Math.min(48, height * 0.44));
+          while (stampFontSize > 9) {
+            ctx.font = '600 ' + stampFontSize + 'px sans-serif';
+            if (ctx.measureText(operation.text || '').width <= width - inset * 4 || stampFontSize <= 10) {
+              break;
+            }
+            stampFontSize -= 1;
+          }
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(operation.text || '', x + width / 2, y + height / 2);
+          ctx.restore();
+          return;
+        }
+        if (operation.type === 'textDelete' || operation.type === 'textReplace') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, width, height);
+        }
+        if ((operation.type === 'textReplace' || operation.type === 'text') && operation.text) {
+          let fontSize = Math.max(8, Math.min(42, height * 0.72));
+          ctx.fillStyle = operation.color || '#111827';
+          ctx.textBaseline = 'alphabetic';
+          while (fontSize > 7) {
+            ctx.font = fontSize + 'px sans-serif';
+            if (ctx.measureText(operation.text).width <= width - padX * 2 || fontSize <= 8) {
+              break;
+            }
+            fontSize -= 1;
+          }
+          const lines = splitCanvasTextLines(ctx, operation.text, Math.max(4, width - padX * 2));
+          const lineHeight = fontSize * 1.18;
+          const totalTextHeight = lineHeight * lines.length;
+          let textY = y + Math.max(fontSize, (height - totalTextHeight) / 2 + fontSize);
+          for (let i = 0; i < lines.length; i++) {
+            if (textY > y + height) {
+              break;
+            }
+            ctx.fillText(lines[i], x + padX, textY);
+            textY += lineHeight;
+          }
+        }
+        ctx.restore();
+      }
+
+      window.renderEditedPageToBase64 = function(pageNum, operationsJson, scale, quality) {
+        if (!_pdfDoc) return Promise.resolve('NODOC');
+        scale = scale || 2.0;
+        quality = quality || 0.9;
+        return _pdfDoc.getPage(pageNum).then(function(page) {
+          const vp = page.getViewport({ scale: scale });
+          const cvs = document.createElement('canvas');
+          cvs.width = Math.floor(vp.width);
+          cvs.height = Math.floor(vp.height);
+          const ctx = cvs.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cvs.width, cvs.height);
+          return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function() {
+            let operations = [];
+            try {
+              operations = JSON.parse(operationsJson || '[]');
+            } catch (err) {
+              console.error('[PDF_TEXT] parse operations failed: ' + err.message);
+            }
+            for (let i = 0; i < operations.length; i++) {
+              drawVisualTextOperation(ctx, cvs.width, cvs.height, operations[i]);
+            }
+            const dataUrl = cvs.toDataURL('image/jpeg', quality);
+            return dataUrl.substring(dataUrl.indexOf(',') + 1);
+          });
+        }).catch(function(err) {
+          console.error('[PDF_TEXT] renderEditedPageToBase64 error: ' + err.message);
+          return '';
+        });
+      };
+
+      /**
+       * 将指定页渲染为 base64 JPEG（供原生端 PDF→图片 转换调用）
+       * @param {number} pageNum 1-based 页码
+       * @param {number} scale 渲染缩放比（默认 2.0 ≈ 200DPI）
+       * @param {number} quality JPEG 质量 0-1（默认 0.9）
+       * @returns {Promise<string>} base64 JPEG 字符串（不含 data: 前缀）
+       */
+      window.renderPageToBase64 = function(pageNum, scale, quality) {
+        console.log('[PDF_RENDER] renderPageToBase64 called, pageNum=' + pageNum + ', _pdfDoc=' + (!!_pdfDoc) + ', numPages=' + (_pdfDoc ? _pdfDoc.numPages : 0));
+        if (!_pdfDoc) return Promise.resolve('NODOC');
+        scale = scale || 2.0;
+        quality = quality || 0.9;
+        return _pdfDoc.getPage(pageNum).then(function(page) {
+          var vp = page.getViewport({ scale: scale });
+          console.log('[PDF_RENDER] page ' + pageNum + ' viewport: ' + vp.width + 'x' + vp.height);
+          var cvs = document.createElement('canvas');
+          cvs.width = Math.floor(vp.width);
+          cvs.height = Math.floor(vp.height);
+          var ctx = cvs.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cvs.width, cvs.height);
+          return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function() {
+            console.log('[PDF_RENDER] page ' + pageNum + ' rendered, converting to JPEG...');
+            var dataUrl = cvs.toDataURL('image/jpeg', quality);
+            console.log('[PDF_RENDER] page ' + pageNum + ' dataUrl len=' + dataUrl.length);
+            var result = dataUrl.substring(dataUrl.indexOf(',') + 1);
+            console.log('[PDF_RENDER] page ' + pageNum + ' base64 len=' + result.length);
+            return result;
+          });
+        }).catch(function(err) {
+          console.error('[PDF_RENDER] page ' + pageNum + ' error: ' + err.message);
+          return 'RENDER_ERROR:' + err.message;
+        });
+      };
+
+      // 原生端通过 runJavaScript 注入 base64 PDF 数据
+      window.loadPdfFromBase64 = function(base64String) {
+        try {
+          var raw = atob(base64String);
+          var bytes = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) {
+            bytes[i] = raw.charCodeAt(i);
+          }
+          startPdfRender({ data: bytes });
+        } catch(e) {
+          loading.innerText = 'Failed to decode PDF: ' + e.message;
+          console.error(e);
+        }
+      };
+
+      if (!file) {
+        loading.innerText = 'No PDF provided';
+      } else if (file !== '__INJECT__') {
+        // 通过 URL 加载 PDF（云端预览等场景）
+        startPdfRender({ url: file });
+      }
+      // file === '__INJECT__' 时等待原生端调用 loadPdfFromBase64()
+    })();
+  </script>
+</body>
+</html>

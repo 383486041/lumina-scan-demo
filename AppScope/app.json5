@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.example.lumiscan",
+    "vendor": "haobuhao",
+    "versionCode": 1011006,
+    "versionName": "1.1.7",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}

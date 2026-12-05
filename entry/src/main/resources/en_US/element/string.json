@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "KuaTuTu AI Scanner"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Scan and manage documents easily"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "KuaTuTu AI Scanner"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "Used to take photos of documents and IDs for scanning and recognition"
+    },
+    {
+      "name": "reason",
+      "value": "Used to collect device identifiers for statistical analysis"
+    },
+    {
+      "name": "storage_permission_reason",
+      "value": "Used to save scanned documents and exported files"
+    }
+  ]
+}

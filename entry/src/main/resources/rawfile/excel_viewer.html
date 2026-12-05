@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=0.6, maximum-scale=4.0, user-scalable=yes">
+  <title>Excel 预览</title>
+  <script src="./xlsx.full.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      font-size: 11pt;
+      background: #e0e0e0;
+      color: #1f1f1f;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-tabs {
+      display: flex;
+      flex-shrink: 0;
+      background: #217346;
+      padding: 0 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .sheet-tab {
+      padding: 10px 20px;
+      color: rgba(255, 255, 255, 0.82);
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .sheet-tab.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border-bottom-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sheet-tab:active {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    #sheet-container {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sheet-content {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+    }
+
+    .sheet-content.active {
+      display: block;
+    }
+
+    .table-container {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+    }
+
+    .loading-placeholder,
+    .state-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      padding: 56px 20px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .state-panel {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .state-title {
+      font-size: 16px;
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .state-desc {
+      max-width: 520px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .excel-table {
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+      background: #ffffff;
+      min-width: 100%;
+    }
+
+    .excel-table th,
+    .excel-table td {
+      border: 1px solid #e0e0e0;
+      padding: 3px 6px;
+      min-width: 72px;
+      height: 22px;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+      background: #ffffff;
+    }
+
+    .excel-table td:empty {
+      background: #ffffff;
+    }
+
+    .col-header-row {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .col-header {
+      background: #f3f3f3;
+      color: #444444;
+      font-weight: normal;
+      text-align: center;
+      border: 1px solid #c8c8c8;
+      min-width: 72px;
+      height: 20px;
+      font-size: 11px;
+    }
+
+    .row-header {
+      background: #f3f3f3;
+      color: #444444;
+      font-weight: normal;
+      text-align: center;
+      width: 46px;
+      min-width: 46px;
+      max-width: 46px;
+      border: 1px solid #c8c8c8;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      font-size: 11px;
+    }
+
+    .corner-cell {
+      z-index: 3;
+      background: #f3f3f3;
+    }
+
+    .excel-table tr:hover td:not(.row-header) {
+      background-color: #f5f9fe;
+    }
+
+    .excel-table td:hover {
+      background-color: #e8f4fc !important;
+      outline: 1px solid #4a90d9;
+      outline-offset: -1px;
+    }
+
+    .align-left { text-align: left; }
+    .align-center { text-align: center; }
+    .align-right { text-align: right; }
+    .bold { font-weight: 700; }
+    .italic { font-style: italic; }
+    .underline { text-decoration: underline; }
+
+    @media screen and (max-width: 600px) {
+      .excel-table th,
+      .excel-table td {
+        padding: 2px 4px;
+        font-size: 11px;
+        min-width: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet-tabs" id="sheet-tabs"></div>
+  <div id="sheet-container">
+    <div class="loading-placeholder" id="sheet-loading">正在加载表格...</div>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search || '');
+      var fileUrl = params.get('file') || '';
+      var tabsEl = document.getElementById('sheet-tabs');
+      var containerEl = document.getElementById('sheet-container');
+
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function setState(title, message) {
+        tabsEl.innerHTML = '';
+        containerEl.innerHTML = [
+          '<div class="state-panel">',
+          '<div class="state-title">' + escapeHtml(title) + '</div>',
+          '<div class="state-desc">' + escapeHtml(message) + '</div>',
+          '</div>'
+        ].join('');
+      }
+
+      function getExcelColumnName(colIndex) {
+        var name = '';
+        var index = colIndex;
+        while (index >= 0) {
+          name = String.fromCharCode(65 + (index % 26)) + name;
+          index = Math.floor(index / 26) - 1;
+        }
+        return name;
+      }
+
+      function getCellText(cell) {
+        if (!cell) {
+          return '';
+        }
+        if (cell.w !== undefined && cell.w !== null && cell.w !== '') {
+          return String(cell.w);
+        }
+        if (cell.v === undefined || cell.v === null) {
+          return '';
+        }
+        return String(cell.v);
+      }
+
+      function getCellClasses(cell) {
+        var classes = [];
+        if (!cell) {
+          classes.push('align-left');
+          return classes.join(' ');
+        }
+
+        if (cell.t === 'n') {
+          classes.push('align-right');
+        } else if (cell.t === 'b') {
+          classes.push('align-center');
+        } else {
+          classes.push('align-left');
+        }
+
+        var style = cell.s || {};
+        var font = style.font || {};
+        if (font.bold) {
+          classes.push('bold');
+        }
+        if (font.italic) {
+          classes.push('italic');
+        }
+        if (font.underline) {
+          classes.push('underline');
+        }
+        return classes.join(' ');
+      }
+
+      function buildMergeMaps(worksheet) {
+        var merges = worksheet['!merges'] || [];
+        var covered = {};
+        var starts = {};
+        for (var index = 0; index < merges.length; index++) {
+          var region = merges[index];
+          var startKey = region.s.r + ',' + region.s.c;
+          starts[startKey] = region;
+          for (var row = region.s.r; row <= region.e.r; row++) {
+            for (var col = region.s.c; col <= region.e.c; col++) {
+              if (row !== region.s.r || col !== region.s.c) {
+                covered[row + ',' + col] = true;
+              }
+            }
+          }
+        }
+        return { covered: covered, starts: starts };
+      }
+
+      function buildSheetTableHtml(worksheet) {
+        var ref = worksheet['!ref'] || 'A1';
+        var range = XLSX.utils.decode_range(ref);
+        var mergeMap = buildMergeMaps(worksheet);
+        var maxDataRow = Math.min(Math.max(range.e.r, 0), 499);
+        var maxDataCol = Math.min(Math.max(range.e.c + 1, 1), 50);
+        var displayCols = Math.max(maxDataCol + 10, 15);
+        var displayRows = Math.max(maxDataRow + 1 + 20, 30);
+        var html = [];
+
+        html.push('<div class="table-container">');
+        html.push('<table class="excel-table">');
+        html.push('<tr class="col-header-row">');
+        html.push('<th class="row-header corner-cell"></th>');
+        for (var colIndex = 0; colIndex < displayCols; colIndex++) {
+          html.push('<th class="col-header">' + getExcelColumnName(colIndex) + '</th>');
+        }
+        html.push('</tr>');
+
+        for (var rowIndex = 0; rowIndex < displayRows; rowIndex++) {
+          html.push('<tr>');
+          html.push('<td class="row-header">' + (rowIndex + 1) + '</td>');
+
+          for (var dataColIndex = 0; dataColIndex < displayCols; dataColIndex++) {
+            var cellKey = rowIndex + ',' + dataColIndex;
+            if (mergeMap.covered[cellKey]) {
+              continue;
+            }
+
+            var cellAddress = XLSX.utils.encode_cell({ r: rowIndex, c: dataColIndex });
+            var cell = worksheet[cellAddress];
+            var mergeRegion = mergeMap.starts[cellKey];
+            var attrs = '';
+            if (mergeRegion) {
+              var colspan = mergeRegion.e.c - mergeRegion.s.c + 1;
+              var rowspan = mergeRegion.e.r - mergeRegion.s.r + 1;
+              if (colspan > 1) {
+                attrs += ' colspan="' + colspan + '"';
+              }
+              if (rowspan > 1) {
+                attrs += ' rowspan="' + rowspan + '"';
+              }
+            }
+
+            var classes = getCellClasses(cell);
+            var text = escapeHtml(getCellText(cell)).replace(/\n/g, '<br>');
+            html.push('<td' + attrs + (classes ? ' class="' + classes + '"' : '') + '>' + text + '</td>');
+          }
+
+          html.push('</tr>');
+        }
+
+        html.push('</table>');
+        html.push('</div>');
+        return html.join('');
+      }
+
+      function showSheet(index) {
+        var contents = document.querySelectorAll('.sheet-content');
+        var tabs = document.querySelectorAll('.sheet-tab');
+        for (var itemIndex = 0; itemIndex < contents.length; itemIndex++) {
+          var isActive = itemIndex === index;
+          contents[itemIndex].className = isActive ? 'sheet-content active' : 'sheet-content';
+          if (tabs[itemIndex]) {
+            tabs[itemIndex].className = isActive ? 'sheet-tab active' : 'sheet-tab';
+          }
+        }
+      }
+
+      function renderWorkbook(workbook) {
+        if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) {
+          setState('没有可显示的工作表', '当前文件没有可预览的表格内容');
+          return;
+        }
+
+        tabsEl.innerHTML = '';
+        containerEl.innerHTML = '';
+
+        for (var index = 0; index < workbook.SheetNames.length; index++) {
+          var sheetName = workbook.SheetNames[index];
+          var tab = document.createElement('div');
+          tab.className = index === 0 ? 'sheet-tab active' : 'sheet-tab';
+          tab.textContent = sheetName || ('Sheet' + (index + 1));
+          (function (sheetIndex) {
+            tab.onclick = function () {
+              showSheet(sheetIndex);
+            };
+          })(index);
+          tabsEl.appendChild(tab);
+
+          var content = document.createElement('div');
+          content.className = index === 0 ? 'sheet-content active' : 'sheet-content';
+          content.id = 'sheet-' + index;
+          content.innerHTML = buildSheetTableHtml(workbook.Sheets[sheetName] || {});
+          containerEl.appendChild(content);
+        }
+      }
+
+      function loadWorkbook() {
+        if (!fileUrl) {
+          setState('缺少文件地址', '未找到 Excel 预览所需的文件路径');
+          return;
+        }
+        if (typeof XLSX === 'undefined') {
+          setState('解析组件未加载', 'xlsx.full.min.js 未成功加载');
+          return;
+        }
+
+        console.log('[ExcelViewer] fetch fileUrl=' + fileUrl);
+        fetch(fileUrl)
+          .then(function (response) {
+            console.log('[ExcelViewer] fetch response status=' + response.status + ', ok=' + response.ok);
+            if (!response.ok) {
+              throw new Error('文件读取失败: ' + response.status);
+            }
+            return response.arrayBuffer();
+          })
+          .then(function (buffer) {
+            console.log('[ExcelViewer] arrayBuffer size=' + buffer.byteLength);
+            if (buffer.byteLength === 0) {
+              throw new Error('文件内容为空');
+            }
+            var workbook = XLSX.read(buffer, {
+              type: 'array',
+              cellStyles: true,
+              cellNF: true,
+              cellDates: true,
+              dense: false
+            });
+            console.log('[ExcelViewer] workbook parsed, sheets=' + (workbook.SheetNames || []).join(','));
+            renderWorkbook(workbook);
+          })
+          .catch(function (error) {
+            var message = (error && error.message) ? error.message : String(error || '未知错误');
+            console.error('[ExcelViewer] error: ' + message);
+            setState('Excel 预览失败', message);
+          });
+      }
+
+      // 通过 base64 注入加载 Excel（由 native 端 runJavaScript 调用）
+      window.loadExcelFromBase64 = function (base64Str) {
+        console.log('[ExcelViewer] loadExcelFromBase64 called, len=' + (base64Str ? base64Str.length : 0));
+        if (typeof XLSX === 'undefined') {
+          setState('解析组件未加载', 'xlsx.full.min.js 未成功加载');
+          return;
+        }
+        try {
+          var binary = atob(base64Str);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          console.log('[ExcelViewer] decoded bytes=' + bytes.byteLength);
+          var workbook = XLSX.read(bytes, {
+            type: 'array',
+            cellStyles: true,
+            cellNF: true,
+            cellDates: true,
+            dense: false
+          });
+          console.log('[ExcelViewer] workbook parsed, sheets=' + (workbook.SheetNames || []).join(','));
+          renderWorkbook(workbook);
+        } catch (e) {
+          var msg = (e && e.message) ? e.message : String(e || '未知错误');
+          console.error('[ExcelViewer] base64 parse error: ' + msg);
+          setState('Excel 预览失败', msg);
+        }
+      };
+
+      window.showSheet = showSheet;
+      // 如果有 file 参数走 fetch，否则等待 native 注入
+      if (fileUrl) {
+        loadWorkbook();
+      } else {
+        console.log('[ExcelViewer] no fileUrl, waiting for base64 injection');
+      }
+    })();
+  </script>
+</body>
+</html>

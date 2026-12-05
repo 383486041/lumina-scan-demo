@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=3.0,user-scalable=yes">
+<title>Word Preview</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#e8e8e8;font-family:'PingFang SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif;-webkit-text-size-adjust:100%}
+#loading{display:flex;justify-content:center;align-items:center;height:100vh;font-size:15px;color:#888}
+#error{display:none;justify-content:center;align-items:center;height:100vh;font-size:14px;color:#cc0000;padding:20px;text-align:center}
+#container{display:none;padding:12px 0}
+.page{background:#fff;margin:0 auto 16px;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden;position:relative}
+.page-content{position:relative}
+
+/* Paragraph */
+.p-block{word-wrap:break-word;overflow-wrap:break-word}
+.p-block.align-left{text-align:left}
+.p-block.align-center{text-align:center}
+.p-block.align-right{text-align:right}
+.p-block.align-justify{text-align:justify}
+
+/* Runs */
+.run-bold{font-weight:bold}
+.run-italic{font-style:italic}
+.run-underline{text-decoration:underline}
+
+/* Inline images */
+.inline-img{vertical-align:middle;max-width:100%}
+
+/* Tables */
+.word-table{border-collapse:collapse;table-layout:fixed}
+.word-table td{vertical-align:top;padding:2pt 4pt;word-wrap:break-word;overflow-wrap:break-word}
+.word-table td.valign-center{vertical-align:middle}
+.word-table td.valign-bottom{vertical-align:bottom}
+
+/* Floating images */
+.float-img{position:absolute}
+.float-img.behind{z-index:0}
+.float-img.above{z-index:10}
+
+/* Page indicator */
+.page-indicator{text-align:center;font-size:11px;color:#999;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="loading">正在加载 Word 文档...</div>
+<div id="error"></div>
+<div id="container"></div>
+
+<script>
+'use strict';
+
+var PT_TO_PX = 1.333;
+
+function ptToPx(pt) {
+  return (pt || 0) * PT_TO_PX;
+}
+
+function safeColor(color) {
+  if (!color) return '';
+  color = color.replace(/^#/, '');
+  if (/^[0-9a-fA-F]{6}$/.test(color)) return '#' + color;
+  if (/^[0-9a-fA-F]{3}$/.test(color)) return '#' + color;
+  return color;
+}
+
+function buildBorderStyle(border) {
+  if (!border || !border.style || border.style === 'none' || border.style === 'nil') return 'none';
+  var w = border.width ? ptToPx(border.width) : 1;
+  if (w < 0.5) w = 0.5;
+  var style = 'solid';
+  if (border.style === 'dashed') style = 'dashed';
+  else if (border.style === 'dotted') style = 'dotted';
+  else if (border.style === 'double') style = 'double';
+  var c = safeColor(border.color) || '#000';
+  return w + 'px ' + style + ' ' + c;
+}
+
+function renderRun(run, images) {
+  if (run.type === 'image' && run.imageId) {
+    var img = images && images[run.imageId];
+    var src = img ? (img.url || img.thumbnailUrl || '') : '';
+    if (!src) return '';
+    var w = run.width ? ptToPx(run.width) : (img && img.widthPt ? ptToPx(img.widthPt) : 0);
+    var h = run.height ? ptToPx(run.height) : (img && img.heightPt ? ptToPx(img.heightPt) : 0);
+    var style = '';
+    if (w) style += 'width:' + w + 'px;';
+    if (h) style += 'height:' + h + 'px;';
+    return '<img class="inline-img" src="' + escapeHtml(src) + '" style="' + style + '" alt="' + escapeHtml(run.altText || '') + '">';
+  }
+
+  var text = escapeHtml(run.text || '');
+  if (!text && !run.bold) return '';
+  // Replace tabs with tab character for layout
+  text = text.replace(/\t/g, '&emsp;&emsp;');
+  // Preserve consecutive spaces
+  text = text.replace(/  /g, '&nbsp; ');
+
+  var styles = [];
+  var classes = [];
+  if (run.bold) classes.push('run-bold');
+  if (run.italic) classes.push('run-italic');
+  if (run.underline) classes.push('run-underline');
+  if (run.color) {
+    var c = safeColor(run.color);
+    if (c && c !== '#000000' && c !== '#000') styles.push('color:' + c);
+  }
+  if (run.fontSize) styles.push('font-size:' + ptToPx(run.fontSize) + 'px');
+  if (run.characterSpacing) styles.push('letter-spacing:' + ptToPx(run.characterSpacing) + 'px');
+
+  var cls = classes.length ? ' class="' + classes.join(' ') + '"' : '';
+  var stl = styles.length ? ' style="' + styles.join(';') + '"' : '';
+  return '<span' + cls + stl + '>' + text + '</span>';
+}
+
+function renderParagraph(block, meta, images) {
+  var align = block.alignment || 'left';
+  var styles = [];
+
+  // Font size default
+  var defaultFontSize = (meta && meta.defaultFontSize) || 12;
+  styles.push('font-size:' + ptToPx(defaultFontSize) + 'px');
+
+  // Line height
+  var spacing = block.spacing;
+  if (spacing) {
+    if (spacing.lineHeightMultiple) {
+      styles.push('line-height:' + spacing.lineHeightMultiple);
+    } else if (spacing.line && spacing.lineRule === 'auto') {
+      styles.push('line-height:' + (spacing.line / 240));
+    } else if (spacing.line && spacing.lineRule === 'exact') {
+      styles.push('line-height:' + ptToPx(spacing.line) + 'px');
+    } else {
+      var lh = (meta && meta.lineHeight) || 1.15;
+      styles.push('line-height:' + lh);
+    }
+    if (spacing.before) styles.push('margin-top:' + ptToPx(spacing.before) + 'px');
+    if (spacing.after) styles.push('margin-bottom:' + ptToPx(spacing.after) + 'px');
+  } else {
+    var defaultLh = (meta && meta.lineHeight) || 1.15;
+    styles.push('line-height:' + defaultLh);
+  }
+
+  // Indentation
+  var indent = block.indent;
+  if (indent) {
+    if (indent.left) styles.push('padding-left:' + ptToPx(indent.left) + 'px');
+    if (indent.right) styles.push('padding-right:' + ptToPx(indent.right) + 'px');
+    if (indent.firstLine) styles.push('text-indent:' + ptToPx(indent.firstLine) + 'px');
+    if (indent.hanging) styles.push('text-indent:-' + ptToPx(indent.hanging) + 'px');
+  }
+
+  var runsHtml = '';
+  var runs = block.runs || [];
+  for (var i = 0; i < runs.length; i++) {
+    runsHtml += renderRun(runs[i], images);
+  }
+
+  // Empty paragraph - render as line break
+  if (!runsHtml) runsHtml = '&nbsp;';
+
+  return '<div class="p-block align-' + align + '" style="' + styles.join(';') + '">' + runsHtml + '</div>';
+}
+
+function renderCellParagraphs(paragraphs, meta, images) {
+  var html = '';
+  for (var i = 0; i < paragraphs.length; i++) {
+    html += renderParagraph(paragraphs[i], meta, images);
+  }
+  return html;
+}
+
+function renderTable(block, meta, images, contentWidth) {
+  var rows = block.rows || [];
+  if (!rows.length) return '';
+
+  var grid = block.grid || [];
+  var totalGridWidth = 0;
+  for (var g = 0; g < grid.length; g++) totalGridWidth += grid[g];
+
+  var tableWidth = block.tableWidth ? ptToPx(block.tableWidth) : (totalGridWidth ? ptToPx(totalGridWidth) : contentWidth);
+  var tableAlign = block.alignment || 'left';
+  var tableStyle = 'width:' + tableWidth + 'px;';
+  if (tableAlign === 'center') tableStyle += 'margin-left:auto;margin-right:auto;';
+  else if (tableAlign === 'right') tableStyle += 'margin-left:auto;';
+
+  var tableBorders = block.borders || {};
+
+  var html = '<table class="word-table" style="' + tableStyle + '">';
+
+  // Colgroup
+  if (grid.length) {
+    html += '<colgroup>';
+    for (var gi = 0; gi < grid.length; gi++) {
+      html += '<col style="width:' + ptToPx(grid[gi]) + 'px">';
+    }
+    html += '</colgroup>';
+  }
+
+  for (var ri = 0; ri < rows.length; ri++) {
+    var row = rows[ri];
+    var cells = row.cells || [];
+    var rowStyle = '';
+    if (row.height) {
+      var hRule = row.heightRule || 'atLeast';
+      if (hRule === 'exact') rowStyle = 'height:' + ptToPx(row.height) + 'px;';
+      else rowStyle = 'min-height:' + ptToPx(row.height) + 'px;';
+    }
+    html += '<tr style="' + rowStyle + '">';
+
+    for (var ci = 0; ci < cells.length; ci++) {
+      var cell = cells[ci];
+      // Skip vertical merge continue cells
+      if (cell.vMerge && cell.vMerge.toLowerCase() === 'continue') continue;
+
+      var tdAttrs = '';
+      if (cell.gridSpan && cell.gridSpan > 1) tdAttrs += ' colspan="' + cell.gridSpan + '"';
+
+      // Calculate vertical merge rowspan
+      if (cell.vMerge === 'restart') {
+        var rowspan = 1;
+        for (var rj = ri + 1; rj < rows.length; rj++) {
+          var nextCell = rows[rj].cells[ci];
+          if (nextCell && nextCell.vMerge && nextCell.vMerge.toLowerCase() === 'continue') {
+            rowspan++;
+          } else break;
+        }
+        if (rowspan > 1) tdAttrs += ' rowspan="' + rowspan + '"';
+      }
+
+      var tdClasses = [];
+      if (cell.vAlign === 'center') tdClasses.push('valign-center');
+      else if (cell.vAlign === 'bottom') tdClasses.push('valign-bottom');
+
+      // Cell borders
+      var cellBorders = cell.borders || {};
+      var tdStyles = [];
+      tdStyles.push('border-top:' + buildBorderStyle(cellBorders.top || tableBorders.top || tableBorders.insideH || {style: 'single', width: 0.5, color: '000000'}));
+      tdStyles.push('border-left:' + buildBorderStyle(cellBorders.left || tableBorders.left || tableBorders.insideV || {style: 'single', width: 0.5, color: '000000'}));
+      tdStyles.push('border-bottom:' + buildBorderStyle(cellBorders.bottom || tableBorders.bottom || tableBorders.insideH || {style: 'single', width: 0.5, color: '000000'}));
+      tdStyles.push('border-right:' + buildBorderStyle(cellBorders.right || tableBorders.right || tableBorders.insideV || {style: 'single', width: 0.5, color: '000000'}));
+      if (cell.width) tdStyles.push('width:' + ptToPx(cell.width) + 'px');
+
+      var clsStr = tdClasses.length ? ' class="' + tdClasses.join(' ') + '"' : '';
+      html += '<td' + tdAttrs + clsStr + ' style="' + tdStyles.join(';') + '">';
+
+      // Render cell content: prefer paragraphs, fallback to runs
+      if (cell.paragraphs && cell.paragraphs.length) {
+        html += renderCellParagraphs(cell.paragraphs, meta, images);
+      } else if (cell.runs && cell.runs.length) {
+        var cellRunsHtml = '';
+        for (var cri = 0; cri < cell.runs.length; cri++) {
+          cellRunsHtml += renderRun(cell.runs[cri], images);
+        }
+        html += '<div class="p-block" style="font-size:' + ptToPx((meta && meta.defaultFontSize) || 12) + 'px">' + (cellRunsHtml || '&nbsp;') + '</div>';
+      } else {
+        html += '&nbsp;';
+      }
+
+      html += '</td>';
+    }
+    html += '</tr>';
+  }
+
+  html += '</table>';
+  return html;
+}
+
+function renderFloatingImages(page, doc, contentWidth, contentHeight) {
+  var images = doc.images || {};
+  var meta = doc.meta || {};
+  var marginLeft = ptToPx((meta.margins && meta.margins.left) || 52);
+  var marginTop = ptToPx((meta.margins && meta.margins.top) || 52);
+  var html = '';
+
+  var blockIds = page.blockIds || [];
+  for (var bi = 0; bi < blockIds.length; bi++) {
+    var blockId = blockIds[bi];
+    var keys = Object.keys(images);
+    for (var ki = 0; ki < keys.length; ki++) {
+      var img = images[keys[ki]];
+      if (img.layoutType !== 'anchor' || img.anchorBlockId !== blockId) continue;
+      if (!img.url && !img.thumbnailUrl) continue;
+
+      var src = img.url || img.thumbnailUrl;
+      var w = img.widthPt ? ptToPx(img.widthPt) : 0;
+      var h = img.heightPt ? ptToPx(img.heightPt) : 0;
+      var zClass = img.behindDoc ? 'behind' : 'above';
+
+      var left = 0, top = 0;
+      if (img.positionH) {
+        if (img.positionH.offset !== undefined && img.positionH.offset !== null) {
+          var relH = img.positionH.relativeFrom || 'column';
+          if (relH === 'page') left = ptToPx(img.positionH.offset) - marginLeft;
+          else left = ptToPx(img.positionH.offset);
+        } else if (img.positionH.align) {
+          if (img.positionH.align === 'center') left = (contentWidth - w) / 2;
+          else if (img.positionH.align === 'right') left = contentWidth - w;
+        }
+      }
+      if (img.positionV) {
+        if (img.positionV.offset !== undefined && img.positionV.offset !== null) {
+          var relV = img.positionV.relativeFrom || 'paragraph';
+          if (relV === 'page') top = ptToPx(img.positionV.offset) - marginTop;
+          else top = ptToPx(img.positionV.offset);
+        } else if (img.positionV.align) {
+          if (img.positionV.align === 'center') top = (contentHeight - h) / 2;
+          else if (img.positionV.align === 'bottom') top = contentHeight - h;
+        }
+      }
+
+      var style = 'left:' + left + 'px;top:' + top + 'px;';
+      if (w) style += 'width:' + w + 'px;';
+      if (h) style += 'height:' + h + 'px;';
+
+      html += '<img class="float-img ' + zClass + '" src="' + escapeHtml(src) + '" style="' + style + '" alt="">';
+    }
+  }
+  return html;
+}
+
+function renderPage(page, doc, pageWidthPx, pageHeightPx, marginsPx) {
+  var blocks = doc.blocks || {};
+  var meta = doc.meta || {};
+  var images = doc.images || {};
+  var blockIds = page.blockIds || [];
+
+  var contentWidth = pageWidthPx - marginsPx.left - marginsPx.right;
+  var contentHeight = pageHeightPx - marginsPx.top - marginsPx.bottom;
+
+  var html = '';
+
+  // Floating images behind text
+  html += renderFloatingImages(page, doc, contentWidth, contentHeight);
+
+  // Render blocks
+  for (var i = 0; i < blockIds.length; i++) {
+    var block = blocks[blockIds[i]];
+    if (!block) continue;
+
+    var type = block.type || 'paragraph';
+    if (type === 'table') {
+      html += renderTable(block, meta, images, contentWidth);
+    } else {
+      html += renderParagraph(block, meta, images);
+    }
+  }
+
+  return html;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+window.loadWordDocument = function(jsonStr) {
+  try {
+    var doc;
+    if (typeof jsonStr === 'string') {
+      doc = JSON.parse(jsonStr);
+    } else {
+      doc = jsonStr;
+    }
+
+    var meta = doc.meta || {};
+    var pages = doc.pages || [];
+
+    if (!pages.length) {
+      showError('文档无内容');
+      return;
+    }
+
+    var pageWidth = meta.pageWidth || 595.28;
+    var pageHeight = meta.pageHeight || 841.89;
+    var margins = meta.margins || {};
+    var mTop = margins.top || 52;
+    var mBottom = margins.bottom || 52;
+    var mLeft = margins.left || 52;
+    var mRight = margins.right || 52;
+
+    var pageWidthPx = ptToPx(pageWidth);
+    var pageHeightPx = ptToPx(pageHeight);
+    var marginsPx = {
+      top: ptToPx(mTop),
+      bottom: ptToPx(mBottom),
+      left: ptToPx(mLeft),
+      right: ptToPx(mRight)
+    };
+
+    var container = document.getElementById('container');
+    var allHtml = '';
+
+    for (var pi = 0; pi < pages.length; pi++) {
+      var page = pages[pi];
+      allHtml += '<div class="page-indicator">第 ' + (pi + 1) + ' / ' + pages.length + ' 页</div>';
+      allHtml += '<div class="page" style="width:' + pageWidthPx + 'px;min-height:' + pageHeightPx + 'px;' +
+        'padding:' + marginsPx.top + 'px ' + marginsPx.right + 'px ' + marginsPx.bottom + 'px ' + marginsPx.left + 'px">';
+      allHtml += '<div class="page-content">';
+      allHtml += renderPage(page, doc, pageWidthPx, pageHeightPx, marginsPx);
+      allHtml += '</div></div>';
+    }
+
+    container.innerHTML = allHtml;
+    document.getElementById('loading').style.display = 'none';
+    container.style.display = 'block';
+
+  } catch (e) {
+    showError('文档解析失败: ' + e.message);
+  }
+};
+
+function showError(msg) {
+  document.getElementById('loading').style.display = 'none';
+  var el = document.getElementById('error');
+  el.textContent = msg;
+  el.style.display = 'flex';
+}
+
+// Timeout fallback
+setTimeout(function() {
+  var loading = document.getElementById('loading');
+  if (loading && loading.style.display !== 'none') {
+    showError('加载超时，请重试');
+  }
+}, 30000);
+</script>
+</body>
+</html>
