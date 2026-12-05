@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- 银行卡图标 -->
+    <path
+        android:fillColor="#2ECC71"
+        android:pathData="M6,8h36c2.2,0 4,1.8 4,4v24c0,2.2 -1.8,4 -4,4H6c-2.2,0 -4,-1.8 -4,-4V12C2,9.8 3.8,8 6,8z"/>
+    <!-- 芯片 -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M8,16h10v8h-10z"/>
+    <!-- 磁条 -->
+    <path
+        android:fillColor="#333333"
+        android:pathData="M2,26h44v6h-44z"/>
+    <!-- 卡号 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8,35h8v2h-8z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,35h8v2h-8z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,35h8v2h-8z"/>
+</vector>

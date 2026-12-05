@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 快门按钮 - 带点击效果的选择器 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 按压状态 -->
+    <item android:state_pressed="true" android:drawable="@drawable/shutter_button_pressed" />
+    <!-- 默认状态 -->
+    <item android:drawable="@drawable/shutter_button_normal" />
+</selector>

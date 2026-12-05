@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- 通用证件图标 -->
+    <path
+        android:fillColor="#4A90D9"
+        android:pathData="M6,8h36c2.2,0 4,1.8 4,4v24c0,2.2 -1.8,4 -4,4H6c-2.2,0 -4,-1.8 -4,-4V12C2,9.8 3.8,8 6,8z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,14h10v12h-10z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,16h16v3h-16z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,22h12v3h-12z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,30h30v3h-30z"/>
+</vector>

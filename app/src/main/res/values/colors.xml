@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App 样式中引用的颜色 -->
+    <color name="common_primary_color">@color/white</color>
+    <color name="common_primary_dark_color">@color/black</color>
+    <color name="common_accent_color">#5A8DDF</color>
+    <color name="common_window_background_color">#F4F4F4</color>
+    <color name="common_text_color">#333333</color>
+    <color name="common_text_hint_color">@color/panda</color>
+
+    <!-- 按钮按压时的颜色 -->
+    <color name="common_button_pressed_color">#AA5A8DDF</color>
+    <!-- 按钮禁用时的颜色 -->
+    <color name="common_button_disable_color">#BBBBBB</color>
+    <!-- 分割线的颜色 -->
+    <color name="common_line_color">#ECECEC</color>
+    <!-- 矢量图标的颜色 -->
+    <color name="common_icon_color">#7C7C7C</color>
+
+    <!-- 对话框确认按钮的文本颜色 -->
+    <color name="common_confirm_text_color">#007AFF</color>
+    <!-- 对话框取消按钮的文本颜色 -->
+    <color name="common_cancel_text_color">#F44336</color>
+
+    <color name="color_D970A79D">#D970A79D</color>
+    <color name="color_FFD058">#FFD058</color>
+    <color name="color_D99B9B9B">#D99B9B9B</color>
+    <color name="color_C9C9C9">#C9C9C9</color>
+    <color name="color_4A4A4A">#4A4A4A</color>
+    <color name="color_9b9b9b">#9b9b9b</color>
+
+    <!-- 登录页面相关颜色 -->
+    <color name="login_background_yellow">#FFC94D</color>
+
+    <!-- 基础颜色 -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="white90">#E6FFFFFF</color>
+
+    <!-- 文字颜色 - 添加缺失的颜色 -->
+    <color name="text_primary">#1F2329</color>
+    <color name="text_secondary">#666666</color>
+    <color name="text_hint">#999999</color>
+    <color name="text_link">#007AFF</color>
+
+    <!-- 按钮颜色 -->
+    <color name="button_primary">#333333</color>
+    <color name="button_primary_pressed">#1A1A1A</color>
+    <color name="button_disabled">#CCCCCC</color>
+    
+    <!-- 登录页面按钮和文字颜色 -->
+    <color name="login_button_text">#1A1A1A</color>
+
+    <color name="button_bg">#1A1A1A</color>
+    <!-- panda 颜色（如果缺失） -->
+    <color name="panda">#999999</color>
+    
+    <!-- 标签相关颜色 -->
+    <color name="tab_selected_text">#C0F61D</color>
+    <color name="tab_text_selected">#1E90FF</color>
+    <color name="tab_text_unselected">#999999</color>
+    
+    <!-- 半透明黑色 -->
+    <color name="black_translucent">#80000000</color>
+    
+    <!-- 蓝色系 -->
+    <color name="blue">#1E90FF</color>
+    <color name="blue_primary">#007AFF</color>
+    
+    <!-- 主题颜色 (用于兼容直接引用) -->
+    <color name="colorPrimary">#007AFF</color>
+    <color name="colorPrimaryDark">#0066CC</color>
+    
+    <!-- 绿色 -->
+    <color name="green">#4CAF50</color>
+
+    <!-- VIP 标识 -->
+    <color name="vip_badge_active">#FFC857</color>
+    <color name="vip_badge_inactive">#C9C9C9</color>
+    
+    <!-- 关于我们页面颜色 -->
+    <color name="background_yellow">#FFF5C8</color>
+    <color name="colorAccent">#007AFF</color>
+    <color name="divider">#E0E0E0</color>
+    
+    <!-- 半透明颜色 -->
+    <color name="transparent_black_50">#80000000</color>
+
+    <!-- Legacy color alias used in some old layouts -->
+    <color name="color_FFFFFF">#FFFFFFFF</color>
+
+    <!-- Document search -->
+    <color name="document_history_chip_bg">#F4F5F9</color>
+
+</resources>

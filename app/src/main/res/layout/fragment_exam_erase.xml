@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 中部单页/多页切换 - iOS风格设计 -->
+    <FrameLayout
+        android:id="@+id/pageModeToggle"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_page_mode_container"
+        android:padding="2dp">
+
+        <View
+            android:id="@+id/pageModeIndicator"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_page_mode_selected" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <!-- 单页按钮 -->
+            <LinearLayout
+                android:id="@+id/btnSinglePage"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
+
+                <ImageView
+                    android:id="@+id/ivSinglePageIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="单页"
+                    android:src="@mipmap/single_page_icon" />
+
+                <TextView
+                    android:id="@+id/tvSinglePage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:text="单页"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <!-- 多页按钮 -->
+            <LinearLayout
+                android:id="@+id/btnMultiPage"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
+
+                <ImageView
+                    android:id="@+id/ivMultiPageIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="多页"
+                    android:src="@mipmap/muti_page_icon" />
+
+                <TextView
+                    android:id="@+id/tvMultiPage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:text="多页"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <!-- 多页模式浮动缩略图（位于右下角） -->
+    <LinearLayout
+        android:id="@+id/floatingThumbnailContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- 堆叠缩略图效果 -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingStart="8dp"
+            android:paddingTop="10dp">
+
+            <!-- 底层卡片（偏移显示堆叠效果） -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardStack3"
+                android:layout_width="48dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="8dp"
+                android:alpha="0.4"
+                android:visibility="gone"
+                app:cardBackgroundColor="#CCCCCC"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="1dp" />
+
+            <!-- 中层卡片 -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardStack2"
+                android:layout_width="48dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="4dp"
+                android:alpha="0.6"
+                android:visibility="gone"
+                app:cardBackgroundColor="#DDDDDD"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="2dp" />
+
+            <!-- 顶层卡片（显示最新拍摄的缩略图） -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardStackTop"
+                android:layout_width="48dp"
+                android:layout_height="64dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="4dp">
+
+                <ImageView
+                    android:id="@+id/ivFloatingThumbnail"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="已拍摄图片"
+                    android:scaleType="centerCrop" />
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- 数量徽章 -->
+            <TextView
+                android:id="@+id/tvFloatingPhotoCount"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="38dp"
+                android:background="@drawable/bg_badge"
+                android:elevation="10dp"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+        </FrameLayout>
+
+        <!-- 扁平完成按钮 -->
+        <TextView
+            android:id="@+id/btnFloatingDone"
+            android:layout_width="56dp"
+            android:layout_height="28dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_primary_button"
+            android:gravity="center"
+            android:text="完成"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+</FrameLayout>

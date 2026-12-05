@@ -1,0 +1,75 @@
+apply plugin : 'com.android.library'
+apply from : '../../common.gradle'
+
+android {
+    buildFeatures {
+        buildConfig true
+    }
+
+    defaultConfig {
+        // 模块混淆配置
+        consumerProguardFiles 'proguard-umeng.pro'
+
+        // 构建配置字段
+        buildConfigField('String', 'UM_KEY', '\"' + UMENG_APP_KEY + '\"')
+        buildConfigField('String', 'UM_PUSH_SECRET', '\"' + UMENG_PUSH_SECRET + '\"')
+        buildConfigField('String', 'QQ_ID', '\"' + QQ_APP_ID + '\"')
+        buildConfigField('String', 'QQ_SECRET', '\"' + QQ_APP_SECRET + '\"')
+        buildConfigField('String', 'WX_ID', '\"' + WX_APP_ID + '\"')
+        buildConfigField('String', 'WX_SECRET', '\"' + WX_APP_SECRET + '\"')
+        // 厂商推送配置
+        buildConfigField('String', 'XIAOMI_APP_ID', '\"' + XIAOMI_APP_ID + '\"')
+        buildConfigField('String', 'XIAOMI_APP_KEY', '\"' + XIAOMI_APP_KEY + '\"')
+        buildConfigField('String', 'OPPO_APP_KEY', '\"' + OPPO_APP_KEY + '\"')
+        buildConfigField('String', 'OPPO_APP_SECRET', '\"' + OPPO_APP_SECRET + '\"')
+
+        // 清单占位符
+        addManifestPlaceholders([
+                'UM_KEY' : UMENG_APP_KEY,
+                'UMENG_PUSH_SECRET' : UMENG_PUSH_SECRET,
+                'QQ_ID' : QQ_APP_ID,
+                'QQ_SECRET' : QQ_APP_SECRET,
+                'WX_ID' : WX_APP_ID,
+                'WX_SECRET' : WX_APP_SECRET,
+                // 厂商推送配置
+                'XIAOMI_APP_ID' : XIAOMI_APP_ID,
+                'XIAOMI_APP_KEY' : XIAOMI_APP_KEY,
+                'HMS_APP_ID' : HMS_APP_ID,
+                'OPPO_APP_KEY' : OPPO_APP_KEY,
+                'OPPO_APP_SECRET' : OPPO_APP_SECRET,
+                'VIVO_APP_ID' : VIVO_APP_ID,
+                'VIVO_APP_KEY' : VIVO_APP_KEY,
+                'HONOR_APP_ID' : HONOR_APP_ID
+        ])
+    }
+}
+
+// 友盟统计集成文档：https://developer.umeng.com/docs/119267/detail/118584
+// 友盟社会化集成文档：https://developer.umeng.com/docs/128606/detail/193879
+// 友盟推送集成文档：https://developer.umeng.com/docs/67966/detail/98583
+dependencies {
+    // 友盟公共库
+    api 'com.umeng.umsdk:common:9.4.7'
+    api 'com.umeng.umsdk:asms:1.4.1'
+    api 'com.umeng.umsdk:apm:1.5.2' // 错误分析升级为独立SDK，看crash数据请一定集成，可选
+
+    // 友盟推送 SDK
+    api 'com.umeng.umsdk:push:6.6.3'
+
+    // ========== 厂商推送通道 SDK ==========
+    // 小米推送
+    api 'com.umeng.umsdk:xiaomi-umengaccs:2.2.0'
+    api 'com.umeng.umsdk:xiaomi-push:6.0.1'
+    // 华为推送
+    api 'com.umeng.umsdk:huawei-umengaccs:2.2.0'
+    api 'com.huawei.hms:push:6.13.0.300'
+    // OPPO 推送
+    api 'com.umeng.umsdk:oppo-umengaccs:2.2.0'
+    api 'com.umeng.umsdk:oppo-push:3.5.3'
+    // vivo 推送
+    api 'com.umeng.umsdk:vivo-umengaccs:2.2.0'
+    api 'com.umeng.umsdk:vivo-push:4.0.6.0'
+    // 荣耀推送
+    api 'com.umeng.umsdk:honor-umengaccs:2.2.0'
+    api 'com.umeng.umsdk:honor-push:8.0.12.307'
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Face outline -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8z"/>
+    <!-- Sparkle effect -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,7.5l0.9,1.85L14.75,10.25l-1.85,0.9L12,13l-0.9,-1.85L9.25,10.25l1.85,-0.9z"/>
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M16,13l0.6,1.2l1.2,0.6l-1.2,0.6l-0.6,1.2l-0.6,-1.2l-1.2,-0.6l1.2,-0.6z"/>
+</vector>

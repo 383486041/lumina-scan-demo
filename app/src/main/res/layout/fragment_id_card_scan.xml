@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 证件类型选择界面 -->
+    <LinearLayout
+        android:id="@+id/selectionLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:layout_marginBottom="60dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- 证件预览框（玻璃卡片样式） -->
+        <FrameLayout
+            android:id="@+id/cardPreviewFrame"
+            android:layout_width="300dp"
+            android:layout_height="190dp"
+            android:background="@drawable/bg_glass_card"
+            android:padding="20dp">
+
+            <!-- 其他证件类型的预览图 -->
+            <ImageView
+                android:id="@+id/ivCardPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_document"
+                android:contentDescription="证件示例" />
+
+            <!-- 单页证件的容器（白色背景 + 居中图标） -->
+            <FrameLayout
+                android:id="@+id/singleIdContainer"
+                android:layout_width="110dp"
+                android:layout_height="210dp"
+                android:layout_gravity="center"
+                android:background="#FFFFFF"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ivSingleIdIcon"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_id_simgle"
+                    android:contentDescription="单页证件示例" />
+
+            </FrameLayout>
+
+        </FrameLayout>
+
+        <!-- 模式选择卡片（玻璃卡片样式） -->
+        <LinearLayout
+            android:layout_width="340dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <!-- 证件类型选择 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <!-- 身份证 -->
+                <LinearLayout
+                    android:id="@+id/btnCardTypeIdCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/z_idcard"
+                        android:contentDescription="身份证"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="身份证"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- 单页证件 -->
+                <LinearLayout
+                    android:id="@+id/btnCardTypeGeneral"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/z_general"
+                        android:contentDescription="单页证件"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="单页证件"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- 银行卡 -->
+                <LinearLayout
+                    android:id="@+id/btnCardTypeBankCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/z_bankcard"
+                        android:contentDescription="银行卡"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="银行卡"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- 户口本 -->
+                <LinearLayout
+                    android:id="@+id/btnCardTypeHousehold"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/z_household"
+                        android:contentDescription="户口本"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="户口本"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 立即拍摄按钮 -->
+            <Button
+                android:id="@+id/btnStartCapture"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_primary_button"
+                android:text="立即拍摄"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- 拍摄引导界面 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/captureGuideLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <!-- 引导框（宽度占屏幕90%，高度按证件比例自适应） -->
+        <FrameLayout
+            android:id="@+id/guideFrame"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_card_guide_frame"
+            app:layout_constraintWidth_percent="0.9"
+            app:layout_constraintDimensionRatio="H,1.585:1"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/captureHintContainer"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <!-- 人像引导（身份证人像面） -->
+            <ImageView
+                android:id="@+id/imgPortraitGuide"
+                android:layout_width="90dp"
+                android:layout_height="112dp"
+                android:layout_gravity="center_vertical|end"
+                android:layout_marginEnd="24dp"
+                android:src="@drawable/ic_portrait_guide_overlay"
+                android:visibility="gone"
+                android:contentDescription="人像位置" />
+
+        </FrameLayout>
+
+        <!-- 底部提示信息（半透明黑色背景，文本紧贴底部操作栏） -->
+        <LinearLayout
+            android:id="@+id/captureHintContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#CC000000"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="16dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <!-- 标题行带勾号 -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_check_circle"
+                    android:contentDescription="提示图标"
+                    app:tint="@android:color/holo_blue_light" />
+
+                <TextView
+                    android:id="@+id/txtCaptureTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="证件拍摄 1/1 · 标准"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtCaptureHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="请将证件完整置于框内"
+                android:textColor="#CCFFFFFF"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</FrameLayout>

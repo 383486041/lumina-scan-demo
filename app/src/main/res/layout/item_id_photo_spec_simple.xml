@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layout_spec_item"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:minWidth="90dp"
+    android:background="@drawable/bg_gray_rounded"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:paddingHorizontal="16dp"
+    android:layout_marginVertical="8dp"
+    android:layout_marginEnd="8dp">
+
+    <TextView
+        android:id="@+id/tv_spec_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#333333"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end"
+        tools:text="一寸照"/>
+
+    <TextView
+        android:id="@+id/tv_spec_size"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="#999999"
+        android:textSize="12sp"
+        android:maxLines="1"
+        tools:text="25x35mm"/>
+
+    <!-- 隐藏的选中图标，保持适配器兼容 -->
+    <ImageView
+        android:id="@+id/iv_check"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"/>
+
+</LinearLayout>

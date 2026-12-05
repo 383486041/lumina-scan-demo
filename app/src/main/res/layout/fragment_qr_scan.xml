@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 扫描遮罩 -->
+    <com.example.lumiscan.ui.widget.ScanOverlayView
+        android:id="@+id/scanOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- 扫描框区域（居中显示） -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="160dp">
+
+        <!-- 扫描框 -->
+        <FrameLayout
+            android:id="@+id/scanFrame"
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:layout_gravity="center"
+            android:background="@android:color/transparent">
+
+            <!-- 四个角的装饰线 -->
+            <!-- 左上角 -->
+            <View
+                android:layout_width="40dp"
+                android:layout_height="3dp"
+                android:layout_gravity="top|start"
+                android:background="#FFFFFF" />
+            <View
+                android:layout_width="3dp"
+                android:layout_height="40dp"
+                android:layout_gravity="top|start"
+                android:background="#FFFFFF" />
+
+            <!-- 右上角 -->
+            <View
+                android:layout_width="40dp"
+                android:layout_height="3dp"
+                android:layout_gravity="top|end"
+                android:background="#FFFFFF" />
+            <View
+                android:layout_width="3dp"
+                android:layout_height="40dp"
+                android:layout_gravity="top|end"
+                android:background="#FFFFFF" />
+
+            <!-- 左下角 -->
+            <View
+                android:layout_width="40dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|start"
+                android:background="#FFFFFF" />
+            <View
+                android:layout_width="3dp"
+                android:layout_height="40dp"
+                android:layout_gravity="bottom|start"
+                android:background="#FFFFFF" />
+
+            <!-- 右下角 -->
+            <View
+                android:layout_width="40dp"
+                android:layout_height="3dp"
+                android:layout_gravity="bottom|end"
+                android:background="#FFFFFF" />
+            <View
+                android:layout_width="3dp"
+                android:layout_height="40dp"
+                android:layout_gravity="bottom|end"
+                android:background="#FFFFFF" />
+
+            <!-- 扫描线 -->
+            <View
+                android:id="@+id/ivScanLine"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:background="@drawable/bg_scan_line"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+    </FrameLayout>
+
+    <!-- 提示信息容器（玻璃卡片样式） -->
+    <LinearLayout
+        android:id="@+id/hintContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginBottom="100dp"
+        android:background="@drawable/bg_glass_card"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="扫二维码/商品码/快递码"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="请确认二维码正规性后再扫描，谨防欺诈等违规信息"
+            android:textColor="#CCFFFFFF"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+</FrameLayout>

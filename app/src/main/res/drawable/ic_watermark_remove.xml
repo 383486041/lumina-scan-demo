@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 水滴形状带斜线表示去除 -->
+    <path
+        android:fillColor="#007AFF"
+        android:pathData="M12,2c-5.33,4.55 -8,8.48 -8,11.8c0,4.98 3.8,8.2 8,8.2s8,-3.22 8,-8.2C20,10.48 17.33,6.55 12,2zM12,20c-3.35,0 -6,-2.57 -6,-6.2c0,-2.34 1.95,-5.44 6,-9.14c4.05,3.7 6,6.79 6,9.14C18,17.43 15.35,20 12,20z"/>
+    <path
+        android:fillColor="#007AFF"
+        android:pathData="M7.83,11l2.59,2.59l-1.41,1.41L6.41,12.41L3.59,15.24L2.17,13.83L5.59,10.41L3.17,8L4.59,6.59L7.83,11z"/>
+    <path
+        android:strokeColor="#007AFF"
+        android:strokeWidth="1.5"
+        android:pathData="M5,19L19,5"/>
+</vector>

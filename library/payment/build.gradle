@@ -1,0 +1,17 @@
+apply plugin: 'com.android.library'
+apply from : '../../common.gradle'
+
+dependencies {
+    implementation 'com.anjlab.android.iab.v3:library:2.0.3'
+
+    api 'com.google.code.gson:gson:2.8.8'
+    implementation 'com.github.CymChad:BaseRecyclerViewAdapterHelper:2.9.47'
+
+    implementation androidDependencies.appCompat
+    implementation androidDependencies.recyclerView
+    implementation dataDependencies.okhttp
+    implementation dataDependencies.okhttpUtil
+
+    api "com.android.billingclient:billing:4.1.0"
+    api "com.android.billingclient:billing-ktx:4.1.0"
+}

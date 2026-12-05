@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- 顶部金色渐变到底部浅色 -->
+    <gradient
+        android:type="linear"
+        android:angle="270"
+        android:startColor="#FFE4B5"
+        android:centerColor="#FFF5E6"
+        android:endColor="#FFF5E6"
+        android:centerY="0.2" />
+    <!-- 顶部圆角 -->
+    <corners
+        android:topLeftRadius="16dp"
+        android:topRightRadius="16dp" />
+</shape>

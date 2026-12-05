@@ -1,0 +1,429 @@
+<resources>
+    <string name="app_name">光影扫描</string>
+
+    <!-- 通用 -->
+    <string name="loading">加载中</string>
+    <string name="common_loading">加载中…</string>
+    <string name="common_confirm">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_save">保存</string>
+    <string name="common_tip">提示</string>
+    <string name="confirm_dialog_delete_title">确认删除</string>
+    <string name="confirm_dialog_delete_action">删除</string>
+    <string name="confirm_dialog_discard_title">放弃编辑</string>
+    <string name="confirm_dialog_discard_message">当前有未保存的编辑内容，确定要放弃吗？</string>
+    <string name="confirm_dialog_continue_editing">继续编辑</string>
+    <string name="confirm_dialog_login_required_message">请先登录后使用此功能</string>
+    <string name="confirm_dialog_go_login">去登录</string>
+    <string name="confirm_dialog_save_failed_title">保存失败</string>
+    <string name="confirm_dialog_exit_without_saving">不保存并退出</string>
+    <string name="confirm_dialog_unsaved_changes_title">未保存的更改</string>
+    <string name="confirm_dialog_unsaved_changes_message">您有未保存的更改，是否保存？</string>
+    <string name="common_back">返回</string>
+    <string name="document_processing_wait">图片处理中，请耐心等待</string>
+    <string name="document_processing_background">图片处理中，将在后台继续</string>
+    <string name="common_phone_input_hint">请输入手机号</string>
+    <string name="common_code_input_hint">请输入验证码</string>
+    <string name="common_code_send">发送验证码</string>
+
+    <!-- 首页 / 我的 -->
+    <string name="home_greeting_nickname">我是昵称</string>
+    <string name="home_phone_placeholder">185xxxxxx1658</string>
+    <string name="home_upgrade_title">升级VIP享更多专属权益</string>
+    <string name="home_upgrade_subtitle">升级VIP享更多专属权益</string>
+    <string name="home_upgrade_action">去升级</string>
+    <string name="home_stat_scanned">扫描文件</string>
+    <string name="home_stat_collected">收藏</string>
+    <string name="home_menu_account">账号信息</string>
+    <string name="home_menu_restore">恢复购买</string>
+    <string name="home_menu_cloud">云存储管理</string>
+    <string name="home_menu_policy">用户条款与隐私协议</string>
+    <string name="home_menu_feedback">建议与反馈</string>
+    <string name="nav_home">首页</string>
+    <string name="nav_documents">文档</string>
+    <string name="nav_scan">扫描</string>
+    <string name="nav_tools">工具</string>
+    <string name="nav_profile">我的</string>
+    <string name="home_stat_placeholder">1234</string>
+    <string name="home_clock_placeholder">21:12</string>
+    <string name="home_network_placeholder">5G</string>
+    <string name="home_nav_index">首页</string>
+
+    <!-- 工具页面 -->
+    <string name="tool_title">光影扫描</string>
+    <string name="tool_section_scan">文档扫描</string>
+    <string name="tool_section_convert">格式转换</string>
+    <string name="tool_section_pdf_process">PDF处理</string>
+    <string name="tool_section_import">导入</string>
+    <string name="tool_smart_scan">智能扫描</string>
+    <string name="tool_scan_id">扫描证件</string>
+    <string name="tool_extract_text">提取文字</string>
+    <string name="tool_pdf_sign">PDF签名</string>
+    <string name="pdf_sign_title">PDF签名</string>
+    <string name="pdf_sign_subtitle_1">随时随地添加个人签名</string>
+    <string name="pdf_sign_subtitle_2">只支持PDF文件导入</string>
+    <string name="pdf_edit_import_title">PDF编辑</string>
+    <string name="pdf_edit_import_subtitle_1">文字、图章一站式编辑</string>
+    <string name="pdf_watermark_remove_import_title">PDF去水印</string>
+    <string name="pdf_watermark_remove_import_subtitle_1">一键去除PDF水印</string>
+    <string name="pdf_handwriting_remove_import_title">PDF去手写</string>
+    <string name="pdf_handwriting_remove_import_subtitle_1">一键去除PDF手写</string>
+    <string name="tool_convert_word">转Word</string>
+    <string name="tool_convert_pdf">转PDF</string>
+    <string name="tool_convert_excel">转Excel</string>
+    <string name="tool_pdf_compress">PDF压缩</string>
+    <string name="tool_pdf_edit">PDF编辑</string>
+    <string name="tool_pdf_content_edit">PDF改内容</string>
+    <string name="tool_pdf_text_extract">文字提取</string>
+    <string name="tool_pdf_watermark_remove">PDF去水印</string>
+    <string name="tool_pdf_handwriting_remove">PDF去手写</string>
+    <string name="tool_pdf_to_excel">生成Excel</string>
+    <string name="tool_pdf_to_word">生成Word</string>
+    <string name="tool_pdf_to_images">逐页转图片</string>
+    <string name="tool_pdf_to_long_image">转长图</string>
+    <string name="tool_import_doc">导入文档</string>
+    <string name="tool_import_album">导入相册</string>
+    <string name="tool_new_folder">新建文件夹</string>
+
+    <!-- 转换界面 -->
+    <string name="convert_title_pdf">转为PDF文件</string>
+    <string name="convert_title_word">转为Word文档</string>
+    <string name="convert_title_excel">转为Excel表格</string>
+    <string name="convert_title_picture">转为图片文件</string>
+    <string name="convert_subtitle_pdf_1">转换后可编辑修改</string>
+    <string name="convert_subtitle_pdf_2">支持图片/Word/Excel多文件导入</string>
+    <string name="convert_subtitle_word_1">快速生成可编辑Word</string>
+    <string name="convert_subtitle_word_2">兼容PDF/图片多场景</string>
+    <string name="convert_subtitle_excel_1">智能识别表格结构</string>
+    <string name="convert_subtitle_excel_2">支持PDF/图片批量导入</string>
+    <string name="convert_subtitle_picture_1">高清导出图像文件</string>
+    <string name="convert_subtitle_picture_2">支持PDF/Word/Excel转换</string>
+    <string name="convert_icon_content_desc">转换格式图标</string>
+    <string name="convert_x_icon_desc">格式转换连线</string>
+    <string name="convert_import_local">本地文档</string>
+    <string name="convert_import_camera">拍照导入</string>
+    <string name="convert_import_album">相册导入</string>
+    <string name="convert_import_wechat">微信导入</string>
+    <string name="convert_recent_title">最近使用</string>
+    <string name="convert_list_view_desc">切换为列表视图</string>
+    <string name="convert_grid_view_desc">切换为网格视图</string>
+    <string name="convert_empty_desc">暂无文档</string>
+    <string name="convert_empty_title">还没有可转换的文件</string>
+    <string name="convert_empty_subtitle">请先扫描或导入文档后再试</string>
+    <string name="convert_primary_action">开始转换</string>
+    <string name="pdf_sign_primary_action">导入</string>
+    <string name="convert_txt_not_support_excel">TXT 暂不支持转 Excel</string>
+    <string name="convert_txt_utf8_only">仅支持 UTF-8/UTF-16/GBK/GB18030 编码的 TXT 文件</string>
+    <string name="convert_txt_encoding_not_supported">仅支持 UTF-8/UTF-16/GBK/GB18030 编码的 TXT 文件</string>
+    <string name="convert_txt_source_not_found">未找到可用 TXT 源文件</string>
+
+    <!-- 更换手机号 -->
+    <string name="change_phone_title">更换手机号</string>
+    <string name="change_phone_new_phone">新手机号</string>
+    <string name="change_phone_phone_hint">请输入新的手机号</string>
+    <string name="change_phone_code_label">验证码</string>
+    <string name="change_phone_code_hint">请输入短信验证码</string>
+    <string name="change_phone_send_code">获取验证码</string>
+    <string name="change_phone_sending">发送中...</string>
+    <string name="change_phone_resend_in">重新发送 (%1$ds)</string>
+    <string name="change_phone_submit">确认更换</string>
+    <string name="change_phone_invalid_phone">请输入正确的11位手机号</string>
+    <string name="change_phone_invalid_code">请输入%1$d位短信验证码</string>
+    <string name="change_phone_same_as_old">新手机号不能与当前手机号相同</string>
+    <string name="change_phone_registered">该手机号已被注册，请更换后重试</string>
+    <string name="change_phone_send_success">验证码已发送</string>
+    <string name="change_phone_success">手机号更换成功</string>
+    <string name="change_phone_failed">手机号更换失败，请稍后重试</string>
+
+    <!-- 反馈 -->
+    <string name="feedback_page_title">建议与反馈</string>
+    <string name="feedback_type_label">反馈类型</string>
+    <string name="feedback_title_label">反馈标题</string>
+    <string name="feedback_title_hint">请输入标题，方便我们定位问题</string>
+    <string name="feedback_content_label">详细描述</string>
+    <string name="feedback_content_hint">请描述遇到的问题或建议，至少 10 个字</string>
+    <string name="feedback_contact_label">联系方式（选填）</string>
+    <string name="feedback_contact_hint">邮箱 / 微信 / 手机号，方便我们联系你</string>
+    <string name="feedback_submit">提交反馈</string>
+    <string name="feedback_history">历史反馈</string>
+    <string name="feedback_history_hint">历史反馈功能即将上线</string>
+    <string name="feedback_greeting">HELLO~</string>
+    <string name="feedback_subtitle">有什么好的建议可以分享一下~</string>
+    <string name="feedback_word_count_hint">至少输入10个字，最多150个字</string>
+    <string name="feedback_word_count_format">至少输入10个字，最多150个字(%1$d/150)</string>
+    <string name="feedback_upload_image">上传图片</string>
+    <string name="feedback_upload_placeholder">图片上传功能敬请期待</string>
+    <string name="feedback_default_title">用户反馈</string>
+    <string name="feedback_submit_success">反馈提交成功，我们会尽快处理</string>
+    <string name="feedback_submit_failed">提交失败，请稍后重试</string>
+    <string name="feedback_loading_types">正在加载最新的反馈类型...</string>
+    <string name="feedback_type_load_failed">类型加载失败，已使用默认选项</string>
+    <string name="feedback_total">全部反馈</string>
+    <string name="feedback_pending">待处理</string>
+    <string name="feedback_replied">已回复</string>
+    <string name="feedback_history_list">反馈列表</string>
+    <string name="feedback_empty">暂无历史反馈记录</string>
+    <string name="feedback_type">反馈类型</string>
+    <string name="feedback_time">反馈时间</string>
+    <string name="feedback_has_reply">客服已回复</string>
+    <string name="feedback_view_detail">查看详情</string>
+    <string name="feedback_status_pending">待处理</string>
+    <string name="feedback_status_replied">已回复</string>
+    <string name="feedback_status_closed">已关闭</string>
+    <string name="feedback_type_bug">Bug反馈</string>
+    <string name="feedback_type_feature">功能建议</string>
+    <string name="feedback_type_other">其他</string>
+    <string name="feedback_load_failed">加载失败，请重试</string>
+    <string name="network_unavailable">未连接互联网，请检查网络设置</string>
+    <string name="network_timeout">网络连接超时，请稍后重试</string>
+    <string name="network_error">网络错误，请稍后重试</string>
+    <string name="common_more">更多</string>
+
+    <!-- 文档页面 -->
+    <string name="document_search_hint">请输入文档名称</string>
+    <string name="document_import_file">导入文档</string>
+    <string name="document_import_image">导入图片</string>
+    <string name="document_folder_management">文件夹管理</string>
+    <string name="document_recent_title">最近文档</string>
+    <string name="no_documents_in_category">该分类下暂无文档</string>
+    <string name="document_view_mode_list">列表视图</string>
+    <string name="document_view_mode_grid">网格视图</string>
+    <string name="document_search_scope">搜索范围：本地文件</string>
+    <string name="document_search_history">搜索历史</string>
+    <string name="document_search_history_clear">清空搜索历史</string>
+    <string name="document_search_history_clear_confirm">确定要清空搜索历史吗？</string>
+    <string name="document_search_history_cleared">搜索历史已清空</string>
+    <string name="document_search_keyword_empty">请输入搜索关键字</string>
+    <string name="document_search_feature_placeholder">搜索功能开发中，将很快支持"%1$s"</string>
+    <string name="document_history_sample_test">测试</string>
+    <string name="document_history_sample_filename">文件名称</string>
+    <string name="document_history_sample_namex">文档名称X</string>
+    <string name="document_search_result_title_all">本地文档</string>
+    <string name="document_search_result_title_all_with_count">本地文档（%1$d）</string>
+    <string name="document_search_result_title_keyword">找到 %1$d 个结果：%2$s</string>
+    <string name="document_search_result_empty">暂无匹配的本地文件</string>
+    <string name="document_search_loading_local">正在加载本地文档...</string>
+
+    <!-- 文档列表 / 详情 -->
+    <string name="edit">编辑</string>
+    <string name="favorite">收藏</string>
+    <string name="favorite_added">已加入收藏</string>
+    <string name="favorite_removed">已取消收藏</string>
+    <string name="favorite_action_failed">收藏操作失败，请稍后重试</string>
+    <string name="favorite_action_unavailable">当前文档无法收藏</string>
+    <string name="document_preview">文档图片</string>
+    <string name="document_thumbnail">缩略图</string>
+    <string name="selected">已选择</string>
+    <string name="continue_add">继续添加</string>
+    <string name="page_manage">页面管理</string>
+    <string name="extract_text">提取文字</string>
+    <string name="export_header_title">文件导出分享</string>
+    <string name="export_choose_method">选择导出方式</string>
+    <string name="export_document_name_placeholder">扫描文档_20251113_1452</string>
+    <string name="export_page_total_format">共%1$d页</string>
+    <string name="export_page_total_format_default">共1页</string>
+    <string name="export_page_count_format">%1$d 页</string>
+    <string name="export_page_count_format_default">1 页</string>
+    <string name="export_preview_desc">文档预览</string>
+    <string name="export_share_wechat">微信分享</string>
+    <string name="export_share_wechat_desc">分享至微信</string>
+    <string name="export_share_image">图片分享</string>
+    <string name="export_share_image_desc">以图片方式分享</string>
+    <string name="export_share_link">复制链接</string>
+    <string name="export_share_link_desc">复制分享链接</string>
+    <string name="export_share_more">更多分享</string>
+    <string name="export_share_more_desc">更多分享选项</string>
+    <string name="export_print">立即打印</string>
+    <string name="export_print_desc">打印文档</string>
+    <string name="export_print_title">选择打印格式</string>
+    <string name="export_print_as_image">打印为图片</string>
+    <string name="export_print_as_pdf">打印为PDF</string>
+    <string name="export_print_as_word">打印为Word</string>
+    <string name="export_print_as_excel">打印为Excel</string>
+    <string name="export_print_failed">打印失败，请稍后重试</string>
+    <string name="export_print_no_content">没有可打印的内容</string>
+    <string name="export_print_preparing">正在准备打印…</string>
+    <string name="export_option_save_image">保存图片</string>
+    <string name="export_option_save_image_desc">保存为图片</string>
+    <string name="export_option_pdf">以PDF导出</string>
+    <string name="export_option_pdf_desc">导出为PDF文件</string>
+    <string name="export_option_excel">以Excel文件导出</string>
+    <string name="export_option_excel_desc">导出为Excel文件</string>
+    <string name="export_option_word">以Word文件导出</string>
+    <string name="export_option_word_desc">导出为Word文件</string>
+    <string name="export_option_txt">以TXT文件导出</string>
+    <string name="export_option_txt_desc">导出为TXT文件</string>
+    <string name="export_arrow_desc">更多操作</string>
+    <string name="export_save_image_success">图片已保存到相册</string>
+    <string name="export_save_image_failed">保存图片失败，请稍后重试</string>
+    <string name="export_save_pdf_success">PDF 已保存到文档/LuminaScan 文件夹</string>
+    <string name="export_save_pdf_failed">导出 PDF 失败，请稍后重试</string>
+    <string name="export_preview_missing">暂无可导出的文档预览</string>
+    <string name="export_storage_permission_denied">存储权限被拒绝，无法完成导出</string>
+    <string name="export_share_preparing">分享链接准备中，请稍候</string>
+    <string name="export_wechat_not_installed">未安装微信或微信版本过低</string>
+    <string name="wechat_share_title">分享到微信</string>
+    <string name="wechat_share_to_session">发送给朋友</string>
+    <string name="wechat_share_to_timeline">分享到朋友圈</string>
+    <string name="wechat_share_to_favorite">收藏</string>
+    <string name="wechat_share_description">来自光影扫描</string>
+    <string name="export_share_failed">分享失败，请稍后重试</string>
+    <string name="export_share_link_unavailable">分享链接暂不可用</string>
+    <string name="export_link_copied">链接已复制到剪贴板</string>
+    <string name="export_document_id_missing">文档ID缺失，无法导出</string>
+    <string name="export_login_required">请先登录后再导出</string>
+    <string name="export_word_success">Word文档已导出</string>
+    <string name="export_word_failed">导出Word失败，请稍后重试</string>
+    <string name="export_excel_success">Excel文档已导出</string>
+    <string name="export_excel_failed">导出Excel失败，请稍后重试</string>
+    <string name="export_save_images_success">已保存%1$d张图片到相册</string>
+    <string name="feature_in_development">%1$s 功能开发中</string>
+    <string name="address_title">请选择地区</string>
+    <string name="status_layout_error_network">网络错误，请重试</string>
+    <string name="status_layout_retry">重试</string>
+    <string name="pay_title">请输入支付密码</string>
+    <string name="register_title">注册</string>
+    <string name="register_hint">手机号仅用于登录和保护账号安全</string>
+    <string name="register_password_hint1">设置6–18位登录密码</string>
+    <string name="register_password_hint2">请再次输入一次密码</string>
+
+
+
+
+
+    <!-- 其他（被布局或代码引用） -->
+    <string name="image_select_total">共%d 张</string>
+    <string name="profile_nickName_invalid">Invalid nickname</string>
+
+
+
+    <!-- 个人资料与反馈（供相关布局使用） -->
+    <string name="edit_icon_title">选择头像</string>
+    <string name="edit_title">资料编辑</string>
+    <string name="edit_name_hint">昵称，3-20 个字符</string>
+    <string name="edit_age_hint">1-100 的数字</string>
+    <string name="feedback_title">发送反馈</string>
+    <string name="feedback_input_hint">分享你的想法，或告诉我们问题…</string>
+    <string name="feedback_hint">点击发送代表你同意收集必要的日志信息用于排查问题；详情请查阅《用户条款》和《隐私政策》。</string>
+    <string name="feedback_success_hint">感谢你的反馈！</string>
+
+    <!-- 账号与安全 -->
+    <string name="back">返回</string>
+    <string name="account_security_title">账号与安全</string>
+    <string name="profile_avatar">头像</string>
+    <string name="profile_phone">手机号</string>
+    <string name="account_security_nickname_placeholder">未设置昵称</string>
+    <string name="account_security_phone_placeholder">未绑定手机号</string>
+    <string name="account_security_device_manage">登录设备管理</string>
+    <string name="account_security_clear_cache">清除缓存</string>
+    <string name="account_security_delete">删除账号</string>
+    <string name="account_security_logout">退出登录</string>
+    <string name="account_security_logging_out">正在退出...</string>
+
+    <!-- 退出登录对话框 -->
+    <string name="logout_dialog_title">确认退出登录</string>
+    <string name="logout_dialog_message">退出后将无法使用相关功能，下次登录需要重新验证身份。</string>
+    <string name="logout_dialog_hint">已有的文档将不会受到影响</string>
+    <string name="logout_dialog_confirm">退出登录</string>
+
+    <!-- PDF保存确认对话框 -->
+    <string name="pdf_save_confirm_title">保存编辑</string>
+    <string name="pdf_save_confirm_message">您已对PDF进行了编辑，是否保存更改？</string>
+    <string name="pdf_save_confirm">保存</string>
+    <string name="pdf_save_discard">放弃</string>
+    <string name="pdf_edit_swipe_page_hint">左右滑动翻页</string>
+    <string name="pdf_text_overlay_hint_add">输入文字，点击完成保存</string>
+    <string name="pdf_text_overlay_hint_edit">编辑文字，点击完成保存</string>
+
+    <!-- 清除缓存相关 -->
+    <string name="clear_cache_dialog_title">清除缓存</string>
+    <string name="clear_cache_dialog_message">将清除 %s 的缓存数据，包括扫描文档、导入文件和图片缓存。云端文档不受影响。\n\n确定要继续吗？</string>
+    <string name="clear_cache_processing">正在清除缓存...</string>
+    <string name="clear_cache_success">缓存清除成功</string>
+    <string name="clear_cache_failed">缓存清除失败: %s</string>
+
+    <!-- 权限管理 -->
+    <string name="permission_manage">权限管理</string>
+    <string name="permission_app_manage">应用权限管理</string>
+    <string name="permission_camera">相机</string>
+    <string name="permission_camera_desc">用于拍摄和扫描文档</string>
+    <string name="permission_photos">相册</string>
+    <string name="permission_photos_desc">用于导入图片和保存文档</string>
+    <string name="permission_notification">通知</string>
+    <string name="permission_notification_desc">接收重要提醒和更新</string>
+    <string name="permission_go_to_settings">前往系统设置</string>
+    <string name="permission_settings_hint">如果您需要修改权限设置，请前往系统设置中进行调整。</string>
+
+    <!-- 设备管理 -->
+    <string name="device_manage_title">登录设备管理</string>
+    <string name="device_current">当前设备</string>
+    <string name="device_logout">退出登录</string>
+    <string name="device_logout_confirm_title">退出登录</string>
+    <string name="device_logout_confirm_message">确认退出该设备的登录状态吗？</string>
+    <string name="device_logout_success">设备已退出登录</string>
+    <string name="device_logout_failed">退出登录失败</string>
+    <string name="device_loading">加载设备列表…</string>
+    <string name="device_load_failed">加载失败，请重试</string>
+    <string name="device_empty">暂无登录设备</string>
+    <string name="device_last_active">最后活跃：%s</string>
+    <string name="device_login_time">登录时间：%s</string>
+    <string name="device_login_location">登录地点：%s</string>
+    <string name="device_type_android">Android设备</string>
+    <string name="device_type_ios">iOS设备</string>
+    <string name="device_type_web">网页端</string>
+    <string name="device_type_unknown">未知设备</string>
+
+    <!-- 注销账号 -->
+    <string name="account_delete_title">删除账号</string>
+    <string name="account_delete_warning">警告</string>
+    <string name="account_delete_warning_title">删除账号须知</string>
+    <string name="account_delete_warning_message">删除账号后将无法恢复，请谨慎操作</string>
+    <string name="account_delete_after_title">删除账号后，您将：</string>
+    <string name="account_delete_warning_1">无法使用该账号登录</string>
+    <string name="account_delete_warning_2">所有文档数据将被清除</string>
+    <string name="account_delete_warning_3">会员权益将立即失效</string>
+    <string name="account_delete_warning_4">无法找回账号和数据</string>
+    <string name="account_delete_input_hint">请输入"删除"二字以确认</string>
+    <string name="account_delete_input_placeholder">请输入"删除"</string>
+    <string name="account_delete_confirm_button">确认删除</string>
+    <string name="account_delete_confirm_title">确认注销账号？</string>
+    <string name="account_delete_confirm_desc">注销后，所有云端文档及账号数据将被永久删除且无法恢复。请确保已备份重要资料。</string>
+    <string name="account_delete_confirm_positive">仍要注销</string>
+    <string name="account_delete_confirm_negative">我再想想</string>
+    <string name="account_delete_in_progress">正在注销账号…</string>
+    <string name="account_delete_success">账号已注销</string>
+    <string name="account_delete_failed">注销失败，请稍后重试</string>
+    <string name="account_delete_failed_with_code">注销失败，错误码 %1$d</string>
+    <string name="account_delete_failed_with_reason">注销失败，%1$s</string>
+    <string name="account_delete_token_missing">登录状态已失效，请重新登录</string>
+
+    <!-- Token失效/设备踢出提示 -->
+    <string name="token_expired_toast">登录已过期，请重新登录</string>
+    <string name="device_kicked_toast">您的账号已在其他设备登录，请重新登录</string>
+
+    <!-- PictureSelector 覆盖字符串 -->
+    <string name="ps_send_num">已选 %1$d/%2$d</string>
+    <string name="ps_completed">完成</string>
+
+    <!-- 图片编辑 -->
+    <string name="close">关闭</string>
+    <string name="save">保存</string>
+    <string name="undo">撤销</string>
+    <string name="redo">重做</string>
+    <string name="rotate">旋转</string>
+    <string name="rotate_left">向左旋转</string>
+    <string name="rotate_right">向右旋转</string>
+    <string name="crop">裁剪</string>
+    <string name="brightness">亮度</string>
+    <string name="eraser_remove">橡皮擦除</string>
+    <string name="eraser_size">画笔大小</string>
+    <string name="eraser_color">擦除颜色</string>
+    <string name="pick_color">取色</string>
+    <string name="cancel_pick_color">取消</string>
+    <string name="reset_white">白色</string>
+    <string name="enhance">增强</string>
+    <string name="image_save_success">图片保存成功</string>
+    <string name="image_save_failed">图片保存失败</string>
+    <string name="image_load_failed">图片加载失败</string>
+    <string name="editor_no_image">没有可编辑的图片</string>
+</resources>

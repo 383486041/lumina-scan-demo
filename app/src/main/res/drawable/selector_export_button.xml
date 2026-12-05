@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 禁用状态 - 降低透明度 -->
+    <item android:state_enabled="false">
+        <bitmap
+            android:src="@drawable/detail_bottom"
+            android:alpha="0.4" />
+    </item>
+    <!-- 启用状态 - 正常显示 -->
+    <item android:state_enabled="true" android:drawable="@drawable/detail_bottom" />
+</selector>

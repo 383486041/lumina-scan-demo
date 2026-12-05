@@ -1,0 +1,18 @@
+static def addCommonMaven(RepositoryHandler handler) {
+    // 腾讯云镜像（稳定性较好）
+    handler.maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
+    // 阿里云云效仓库：https://maven.aliyun.com/mvn/guide
+    handler.maven { url 'https://maven.aliyun.com/repository/public' }
+    handler.maven { url 'https://maven.aliyun.com/repository/google' }
+    handler.maven { url 'https://maven.aliyun.com/repository/central' }
+    // Google 官方仓库
+    handler.google()
+    // MavenCentral 远程仓库
+    handler.mavenCentral()
+    // 华为开源镜像：https://mirrors.huaweicloud.com
+    handler.maven { url 'https://repo.huaweicloud.com/repository/maven' }
+    // JitPack 远程仓库：https://jitpack.io
+    handler.maven { url 'https://jitpack.io' }
+}
+
+ext.addCommonMaven = this.&addCommonMaven

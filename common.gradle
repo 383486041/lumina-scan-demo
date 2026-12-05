@@ -1,0 +1,71 @@
+apply plugin: 'kotlin-android'
+
+// 通用配置
+android {
+    // 编译源码版本 (AGP 7.0+ 使用新 API)
+    compileSdk 34
+
+    defaultConfig {
+        // 最低安装版本 (扫描应用需要较新的API支持)
+        minSdk 26
+        // 目标适配版本
+        targetSdk 34
+        versionName '1.5.3'
+        versionCode 33
+    }
+
+    // 支持 Java JDK 8
+    compileOptions {
+        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    // 设置存放 so 文件的目录
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+
+    // 可在 Studio 最左侧中的 Build Variants 选项中切换默认的构建类型
+    buildTypes {
+        // 调试版本
+        debug {}
+        // 正式版本
+        release {}
+    }
+
+    // 默认关闭 BuildConfig 生成，按需在具体模块中显式开启。
+    // 这避免了旧 afterEvaluate 任务开关在新版 AGP/Gradle 生命周期中的兼容性问题。
+    buildFeatures {
+        buildConfig false
+    }
+
+    // 代码警告配置
+    lintOptions {
+
+
+
+
+
+
+        // 禁用文本硬编码警告
+        disable 'HardcodedText'
+        // 禁用图片描述警告
+        disable 'ContentDescription'
+    }
+}
+
+dependencies {
+    // 依赖 libs 目录下所有的 jar 和 aar 包
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')
+
+    // AndroidX 库：https://github.com/androidx/androidx
+    implementation 'androidx.appcompat:appcompat:1.3.1'
+    // Material 库：https://github.com/material-components/material-components-android
+    implementation 'com.google.android.material:material:1.4.0'
+}

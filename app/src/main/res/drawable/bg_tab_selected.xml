@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 背景圆角 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/black" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    
+    <!-- 底部小三角 -->
+    <item android:gravity="bottom|center_horizontal">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/black" />
+            <size android:width="12dp" android:height="6dp" />
+        </shape>
+    </item>
+</layer-list>

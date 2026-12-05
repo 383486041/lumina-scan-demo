@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 身份证人像面引导图标：小方框内的简易人像 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 外层小方框 -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <stroke
+                android:width="3dp"
+                android:color="@android:color/white" />
+            <solid android:color="#80000000" />
+        </shape>
+    </item>
+    
+    <!-- 人像头部：圆形 -->
+    <item
+        android:width="20dp"
+        android:height="20dp"
+        android:top="10dp"
+        android:gravity="center_horizontal|top">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+    
+    <!-- 人像身体：椭圆形 -->
+    <item
+        android:width="32dp"
+        android:height="24dp"
+        android:top="30dp"
+        android:gravity="center_horizontal|top">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- 护照图标 -->
+    <!-- 护照封面 -->
+    <path
+        android:fillColor="#3867D6"
+        android:pathData="M10,4h28c2.2,0 4,1.8 4,4v36c0,2.2 -1.8,4 -4,4H10c-2.2,0 -4,-1.8 -4,-4V8C6,5.8 7.8,4 10,4z"/>
+    <!-- 国徽圆形 -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M24,18m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"/>
+    <!-- 国徽内圈 -->
+    <path
+        android:fillColor="#3867D6"
+        android:pathData="M24,18m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0"/>
+    <!-- 地球经线 -->
+    <path
+        android:fillColor="#FFD700"
+        android:strokeColor="#FFD700"
+        android:strokeWidth="1"
+        android:pathData="M24,13v10M19,18h10"/>
+    <!-- 文字行 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,32h20v2h-20z"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,37h16v2h-16z"/>
+</vector>

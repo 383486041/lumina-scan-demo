@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="80dp"
+    android:viewportWidth="120"
+    android:viewportHeight="80">
+    <!-- 卡片背景 -->
+    <path
+        android:fillColor="#E8E8E8"
+        android:pathData="M8,0h104c4.4,0 8,3.6 8,8v64c0,4.4 -3.6,8 -8,8H8c-4.4,0 -8,-3.6 -8,-8V8C0,3.6 3.6,0 8,0z"/>
+    <!-- 头像占位 -->
+    <path
+        android:fillColor="#CCCCCC"
+        android:pathData="M20,15h25v35h-25z"/>
+    <!-- 文字线条 -->
+    <path
+        android:fillColor="#CCCCCC"
+        android:pathData="M55,20h50v6h-50z"/>
+    <path
+        android:fillColor="#CCCCCC"
+        android:pathData="M55,32h40v6h-40z"/>
+    <path
+        android:fillColor="#CCCCCC"
+        android:pathData="M55,44h45v6h-45z"/>
+    <path
+        android:fillColor="#CCCCCC"
+        android:pathData="M20,58h85v6h-85z"/>
+</vector>

@@ -1,0 +1,10 @@
+apply plugin: "com.android.library"
+
+//apply from: "$rootDir/gradleConfig/base.gradle"
+apply from: "$rootDir/common.gradle"
+
+android {
+    defaultConfig {
+        consumerProguardFiles "consumer-rules.pro"
+    }
+}

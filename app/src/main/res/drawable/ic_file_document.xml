@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- 文件背景 -->
+    <path
+        android:fillColor="#FFF3E0"
+        android:pathData="M8,4 L32,4 L40,12 L40,44 L8,44 Z" />
+
+    <!-- 文件折角 -->
+    <path
+        android:fillColor="#FFCC80"
+        android:pathData="M32,4 L32,12 L40,12 Z" />
+
+    <!-- 文字行 -->
+    <path
+        android:strokeColor="#FF9800"
+        android:strokeWidth="2"
+        android:pathData="M14,20 L34,20" />
+    <path
+        android:strokeColor="#FF9800"
+        android:strokeWidth="2"
+        android:pathData="M14,26 L34,26" />
+    <path
+        android:strokeColor="#FF9800"
+        android:strokeWidth="2"
+        android:pathData="M14,32 L28,32" />
+
+</vector>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 快门按钮 - 按压状态 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 外圈 -->
+    <item>
+        <shape android:shape="oval">
+            <stroke android:width="4dp" android:color="#FFFFFF"/>
+            <solid android:color="#00000000"/>
+            <size android:width="72dp" android:height="72dp"/>
+        </shape>
+    </item>
+    <!-- 内圆 - 按压时缩小并变灰 -->
+    <item android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp">
+        <shape android:shape="oval">
+            <solid android:color="#CCCCCC"/>
+        </shape>
+    </item>
+</layer-list>

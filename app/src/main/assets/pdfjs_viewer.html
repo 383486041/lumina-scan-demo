@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>PDF Preview</title>
+  <style>
+    :root {
+      --page-margin: 12px;
+      --page-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      font-family: sans-serif;
+      overscroll-behavior: contain;
+    }
+    #viewer {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      width: 100%;
+      height: 100vh;
+      align-items: flex-start;
+      padding: 16px 12px 0 12px;
+      box-sizing: border-box;
+    }
+    .page {
+      position: relative;
+      flex-shrink: 0;
+      margin: 0 8px;
+      background: #fff;
+      box-shadow: var(--page-shadow);
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .textLayer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      color: transparent; /* text is selectable but invisible over canvas */
+      mix-blend-mode: multiply;
+      user-select: text;
+      -webkit-user-select: text;
+      pointer-events: none;
+    }
+    .textLayer > span {
+      position: absolute;
+      white-space: pre;
+      transform-origin: 0 0;
+      line-height: 1;
+      pointer-events: all; /* allow selection */
+    }
+    #loading {
+      text-align: center;
+      color: #666;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Loading PDF…</div>
+  <div id="viewer"></div>
+
+  <script src="pdfjs/pdf.min.js"></script>
+  <script src="pdfjs/pdf_viewer.js"></script>
+  <link rel="stylesheet" href="pdfjs/pdf_viewer.css" />
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const file = params.get('file');
+      if (!file) {
+        document.getElementById('loading').innerText = 'No PDF provided';
+        return;
+      }
+
+      const viewer = document.getElementById('viewer');
+      const loading = document.getElementById('loading');
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js';
+
+      // Setup Intersection Observer for tracking current page
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+             const children = Array.from(viewer.children);
+             const index = children.indexOf(entry.target);
+             if (index !== -1 && window.android && window.android.onPageChanged) {
+                 window.android.onPageChanged(index + 1, children.length);
+             }
+          }
+        });
+      }, { root: viewer, threshold: 0.5 });
+
+      window.prevPage = function() {
+          const width = viewer.clientWidth;
+          viewer.scrollBy({ left: -width, behavior: 'smooth' });
+      };
+
+      window.nextPage = function() {
+          const width = viewer.clientWidth;
+          viewer.scrollBy({ left: width, behavior: 'smooth' });
+      };
+
+      // 跳转到指定页码（1-based index）
+      // smooth参数控制是否平滑滚动，初始加载时使用false
+      window.goToPage = function(pageNum, smooth) {
+          const children = Array.from(viewer.children);
+          const total = children.length;
+          if (total === 0) return;
+
+          // 确保页码在有效范围内
+          const targetPage = Math.max(1, Math.min(pageNum, total));
+          const targetIndex = targetPage - 1;
+
+          const targetElement = children[targetIndex];
+          if (targetElement) {
+              // 计算目标滚动位置
+              const scrollLeft = targetElement.offsetLeft - (viewer.clientWidth - targetElement.clientWidth) / 2;
+              if (smooth === true) {
+                  viewer.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+              } else {
+                  // 初始加载时直接跳转，不使用动画
+                  viewer.scrollLeft = scrollLeft;
+              }
+          }
+      };
+
+      // 获取当前总页数
+      window.getTotalPages = function() {
+          return viewer.children.length;
+      };
+
+      const renderPage = (pdf, pageNumber) => {
+        return pdf.getPage(pageNumber).then(page => {
+          // Calculate scale to fit height (CSS pixels)
+          const desiredHeight = window.innerHeight - 24; // padding
+          const unscaledViewport = page.getViewport({ scale: 1.0 });
+          const scale = Math.min(desiredHeight / unscaledViewport.height, window.innerWidth / unscaledViewport.width);
+          const viewport = page.getViewport({ scale: scale });
+          
+          // High DPI adjustment
+          const outputScale = window.devicePixelRatio || 1;
+
+          const pageDiv = document.createElement('div');
+          pageDiv.className = 'page';
+          pageDiv.style.width = Math.floor(viewport.width) + 'px';
+          pageDiv.style.height = Math.floor(viewport.height) + 'px';
+          
+          // Observe for page tracking
+          observer.observe(pageDiv);
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          // Set actual canvas size (backing store) to scale * devicePixelRatio
+          canvas.width = Math.floor(viewport.width * outputScale);
+          canvas.height = Math.floor(viewport.height * outputScale);
+          
+          // Set CSS size to match viewport (logical pixels)
+          canvas.style.width = Math.floor(viewport.width) + 'px';
+          canvas.style.height = Math.floor(viewport.height) + 'px';
+          
+          pageDiv.appendChild(canvas);
+
+          const textLayerDiv = document.createElement('div');
+          textLayerDiv.className = 'textLayer';
+          pageDiv.appendChild(textLayerDiv);
+
+          viewer.appendChild(pageDiv);
+          
+          // Transform context to account for high DPI
+          const transform = outputScale !== 1 
+            ? [outputScale, 0, 0, outputScale, 0, 0] 
+            : null;
+
+          return page.render({
+            canvasContext: ctx,
+            viewport: viewport,
+            transform: transform
+          }).promise.then(() => {
+            return page.getTextContent().then(textContent => {
+              pdfjsLib.renderTextLayer({
+                textContent,
+                container: textLayerDiv,
+                viewport,
+                textDivs: []
+              });
+            });
+          });
+        });
+      };
+
+      // 获取初始页码参数（1-based）
+      const initialPage = parseInt(params.get('page')) || 1;
+      let initialJumpDone = false;
+
+      pdfjsLib.getDocument({ url: file }).promise.then(pdf => {
+        loading.remove();
+
+        // 计算实际的目标页码（确保在有效范围内）
+        const targetPage = Math.max(1, Math.min(initialPage, pdf.numPages));
+
+        const tasks = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          tasks.push(renderPage(pdf, i));
+        }
+
+        // 如果需要跳转到非第一页，在目标页DOM创建后立即跳转
+        if (targetPage > 1) {
+          // 使用 MutationObserver 监听目标页面元素的创建
+          const checkAndJump = () => {
+            if (initialJumpDone) return;
+            const children = viewer.children;
+            if (children.length >= targetPage) {
+              initialJumpDone = true;
+              // 使用 requestAnimationFrame 确保布局完成
+              requestAnimationFrame(() => {
+                window.goToPage(targetPage, false);
+                // 通知Android端当前页码
+                if (window.android && window.android.onPageChanged) {
+                  window.android.onPageChanged(targetPage, pdf.numPages);
+                }
+              });
+            }
+          };
+
+          // 每个页面渲染时检查
+          const observerConfig = { childList: true };
+          const mutationObserver = new MutationObserver(checkAndJump);
+          mutationObserver.observe(viewer, observerConfig);
+
+          // 立即检查一次（可能已经创建了）
+          checkAndJump();
+        } else {
+          // 第一页，只需通知页码
+          Promise.all(tasks).then(() => {
+            if (window.android && window.android.onPageChanged) {
+              window.android.onPageChanged(1, pdf.numPages);
+            }
+          });
+        }
+      }).catch(err => {
+        loading.innerText = 'Failed to load PDF: ' + err.message;
+        console.error(err);
+      });
+    })();
+  </script>
+</body>
+</html>

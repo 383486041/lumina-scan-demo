@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>PDF Edit Preview</title>
+  <style>
+    :root {
+      --page-gap: 12px;
+      --page-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+      --viewer-padding-x: 12px;
+      --viewer-padding-top: 16px;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      font-family: sans-serif;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    #loading {
+      color: #666;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+
+    #viewer {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      padding: var(--viewer-padding-top) var(--viewer-padding-x) 0 var(--viewer-padding-x);
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+
+    #viewer::-webkit-scrollbar {
+      display: none;
+    }
+
+    #viewer.paging-disabled {
+      overflow-x: hidden;
+      touch-action: none;
+    }
+
+    .page {
+      position: relative;
+      flex: 0 0 auto;
+      margin: 0 var(--page-gap);
+      background: #fff;
+      box-shadow: var(--page-shadow);
+      border-radius: 2px;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .textLayer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      color: transparent;
+      mix-blend-mode: multiply;
+      user-select: text;
+      -webkit-user-select: text;
+      pointer-events: none;
+    }
+
+    .textLayer > span {
+      position: absolute;
+      white-space: pre;
+      transform-origin: 0 0;
+      line-height: 1;
+      pointer-events: all;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Loading PDF...</div>
+  <div id="viewer"></div>
+
+  <script src="pdfjs/pdf.min.js"></script>
+  <script src="pdfjs/pdf_viewer.js"></script>
+  <link rel="stylesheet" href="pdfjs/pdf_viewer.css" />
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const file = params.get('file');
+      if (!file) {
+        document.getElementById('loading').innerText = 'No PDF provided';
+        return;
+      }
+
+      const viewer = document.getElementById('viewer');
+      const loading = document.getElementById('loading');
+      let currentPageIndex = 0;
+      let candidatePageIndex = 0;
+      let pagingEnabled = true;
+      let isScrolling = false;
+      let settleTimer = null;
+      const settleDelayMs = 220;
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js';
+
+      function notifyScrollState(scrolling) {
+        if (isScrolling === scrolling) return;
+        isScrolling = scrolling;
+        if (window.android && window.android.onPageScrollState) {
+          window.android.onPageScrollState(scrolling);
+        }
+      }
+
+      function resolveCurrentIndexByCenter() {
+        const children = Array.from(viewer.children);
+        if (!children.length) return 0;
+        const viewportCenter = viewer.scrollLeft + viewer.clientWidth / 2;
+        let bestIndex = 0;
+        let minDistance = Number.MAX_VALUE;
+        for (let i = 0; i < children.length; i++) {
+          const item = children[i];
+          const itemCenter = item.offsetLeft + item.clientWidth / 2;
+          const distance = Math.abs(itemCenter - viewportCenter);
+          if (distance < minDistance) {
+            minDistance = distance;
+            bestIndex = i;
+          }
+        }
+        return bestIndex;
+      }
+
+      function safeNotify(pageIndex) {
+        const children = Array.from(viewer.children);
+        if (!children.length) return;
+        const safeIndex = Math.max(0, Math.min(pageIndex, children.length - 1));
+        const target = children[safeIndex];
+        if (!target) return;
+
+        const pageRect = target.getBoundingClientRect();
+        const viewerRect = viewer.getBoundingClientRect();
+        const metrics = {
+          left: pageRect.left - viewerRect.left,
+          top: pageRect.top - viewerRect.top,
+          width: pageRect.width,
+          height: pageRect.height,
+          pdfWidth: Number(target.dataset.pdfWidth || 0),
+          pdfHeight: Number(target.dataset.pdfHeight || 0),
+          viewerWidth: viewer.clientWidth,
+          viewerHeight: viewer.clientHeight
+        };
+
+        currentPageIndex = safeIndex;
+        if (window.android && window.android.onPageChanged) {
+          window.android.onPageChanged(safeIndex + 1, children.length, JSON.stringify(metrics));
+        }
+      }
+
+      function scheduleSettledNotify(delayMs = settleDelayMs) {
+        if (settleTimer) {
+          window.clearTimeout(settleTimer);
+        }
+        notifyScrollState(true);
+        settleTimer = window.setTimeout(() => {
+          settleTimer = null;
+          notifyScrollState(false);
+          const stableIndex = resolveCurrentIndexByCenter();
+          candidatePageIndex = stableIndex;
+          safeNotify(stableIndex);
+        }, delayMs);
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        let bestEntry = null;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio) {
+            bestEntry = entry;
+          }
+        }
+        if (bestEntry) {
+          const index = Array.from(viewer.children).indexOf(bestEntry.target);
+          if (index !== -1) {
+            candidatePageIndex = index;
+          }
+        }
+      }, {
+        root: viewer,
+        threshold: [0.4, 0.6, 0.8]
+      });
+
+      viewer.addEventListener('scroll', () => {
+        if (!pagingEnabled) return;
+        scheduleSettledNotify();
+      }, { passive: true });
+
+      function scrollToPage(pageNum, smooth) {
+        const children = Array.from(viewer.children);
+        if (!children.length) return;
+        const safePage = Math.max(1, Math.min(pageNum, children.length));
+        const target = children[safePage - 1];
+        if (!target) return;
+
+        const scrollLeft = target.offsetLeft - (viewer.clientWidth - target.clientWidth) / 2;
+        if (smooth) {
+          notifyScrollState(true);
+          viewer.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+          candidatePageIndex = safePage - 1;
+          scheduleSettledNotify();
+        } else {
+          viewer.scrollLeft = scrollLeft;
+          candidatePageIndex = safePage - 1;
+          scheduleSettledNotify(0);
+        }
+      }
+
+      window.prevPage = function () {
+        if (!pagingEnabled) return;
+        scrollToPage(currentPageIndex, true);
+      };
+
+      window.nextPage = function () {
+        if (!pagingEnabled) return;
+        scrollToPage(currentPageIndex + 2, true);
+      };
+
+      window.goToPage = function (pageNum, smooth) {
+        scrollToPage(pageNum, smooth === true);
+      };
+
+      window.setPagingEnabled = function (enabled) {
+        pagingEnabled = enabled === true;
+        viewer.classList.toggle('paging-disabled', !pagingEnabled);
+        if (!pagingEnabled) {
+          notifyScrollState(false);
+          if (settleTimer) {
+            window.clearTimeout(settleTimer);
+            settleTimer = null;
+          }
+        }
+      };
+
+      window.getCurrentPageMetrics = function () {
+        const stableIndex = resolveCurrentIndexByCenter();
+        candidatePageIndex = stableIndex;
+        safeNotify(stableIndex);
+      };
+
+      const renderPage = (pdf, pageNumber) => {
+        return pdf.getPage(pageNumber).then((page) => {
+          const desiredHeight = window.innerHeight - 24;
+          const unscaledViewport = page.getViewport({ scale: 1.0 });
+          const scale = Math.min(
+            desiredHeight / unscaledViewport.height,
+            window.innerWidth / unscaledViewport.width
+          );
+          const viewport = page.getViewport({ scale: scale });
+          const outputScale = window.devicePixelRatio || 1;
+
+          const pageDiv = document.createElement('div');
+          pageDiv.className = 'page';
+          pageDiv.style.width = Math.floor(viewport.width) + 'px';
+          pageDiv.style.height = Math.floor(viewport.height) + 'px';
+          pageDiv.dataset.pdfWidth = unscaledViewport.width;
+          pageDiv.dataset.pdfHeight = unscaledViewport.height;
+          observer.observe(pageDiv);
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = Math.floor(viewport.width * outputScale);
+          canvas.height = Math.floor(viewport.height * outputScale);
+          canvas.style.width = Math.floor(viewport.width) + 'px';
+          canvas.style.height = Math.floor(viewport.height) + 'px';
+          pageDiv.appendChild(canvas);
+
+          const textLayerDiv = document.createElement('div');
+          textLayerDiv.className = 'textLayer';
+          pageDiv.appendChild(textLayerDiv);
+
+          viewer.appendChild(pageDiv);
+
+          const transform = outputScale !== 1
+            ? [outputScale, 0, 0, outputScale, 0, 0]
+            : null;
+
+          return page.render({
+            canvasContext: ctx,
+            viewport: viewport,
+            transform: transform
+          }).promise.then(() => {
+            return page.getTextContent().then((textContent) => {
+              pdfjsLib.renderTextLayer({
+                textContent: textContent,
+                container: textLayerDiv,
+                viewport: viewport,
+                textDivs: []
+              });
+            });
+          });
+        });
+      };
+
+      const initialPage = parseInt(params.get('page'), 10) || 1;
+
+      pdfjsLib.getDocument({ url: file }).promise.then((pdf) => {
+        loading.remove();
+        const tasks = [];
+        for (let i = 1; i <= pdf.numPages; i++) {
+          tasks.push(renderPage(pdf, i));
+        }
+
+        Promise.all(tasks).then(() => {
+          const targetPage = Math.max(1, Math.min(initialPage, pdf.numPages));
+          requestAnimationFrame(() => {
+            scrollToPage(targetPage, false);
+          });
+        });
+      }).catch((err) => {
+        loading.innerText = 'Failed to load PDF: ' + err.message;
+        console.error(err);
+      });
+    })();
+  </script>
+</body>
+</html>

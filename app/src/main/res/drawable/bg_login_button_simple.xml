@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 禁用状态 - 浅蓝色 -->
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#A0C8FF" />
+            <corners android:radius="25dp" />
+        </shape>
+    </item>
+
+    <!-- 按下状态 - 深蓝色 -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#3377DD" />
+            <corners android:radius="25dp" />
+        </shape>
+    </item>
+
+    <!-- 默认/启用状态 - 亮蓝色 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#5599FF" />
+            <corners android:radius="25dp" />
+        </shape>
+    </item>
+
+</selector>
+

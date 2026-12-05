@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp"
+    android:height="80dp"
+    android:viewportWidth="80"
+    android:viewportHeight="80">
+    <!-- 圆形背景 -->
+    <path
+        android:fillColor="#E8E8E8"
+        android:pathData="M40,0C17.91,0 0,17.91 0,40s17.91,40 40,40 40,-17.91 40,-40S62.09,0 40,0z" />
+    <!-- 用户头像图标 -->
+    <path
+        android:fillColor="#AAAAAA"
+        android:pathData="M40,22c5.52,0 10,4.48 10,10s-4.48,10 -10,10 -10,-4.48 -10,-10 4.48,-10 10,-10zM40,47c-6.67,0 -20,3.35 -20,10v5h40v-5c0,-6.65 -13.33,-10 -20,-10z" />
+</vector>

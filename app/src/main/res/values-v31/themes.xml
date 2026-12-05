@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ SplashScreen 配置 -->
+    <style name="SplashTheme" parent="Theme.LuminaScan">
+        <!-- 闪屏背景色 -->
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <!-- 闪屏图标：设为透明以隐藏 -->
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <!-- 移除图标周围的圆形背景 -->
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>

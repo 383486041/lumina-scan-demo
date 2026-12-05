@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    
+    <!-- 人像轮廓：头部和肩部，半透明白色填充 -->
+    <path
+        android:fillColor="#50FFFFFF"
+        android:pathData="M12,4a4,4 0 0,1 4,4 4,4 0 0,1 -4,4 4,4 0 0,1 -4,-4 4,4 0 0,1 4,-4m0,10c4.42,0 8,1.79 8,4v2H4v-2c0,-2.21 3.58,-4 8,-4z"/>
+        
+    <!-- 虚线边框（可选，增强可视性） -->
+    <path
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="0.5"
+        android:fillColor="#00000000"
+        android:pathData="M12,4a4,4 0 0,1 4,4 4,4 0 0,1 -4,4 4,4 0 0,1 -4,-4 4,4 0 0,1 4,-4m0,10c4.42,0 8,1.79 8,4v2H4v-2c0,-2.21 3.58,-4 8,-4z"/>
+</vector>

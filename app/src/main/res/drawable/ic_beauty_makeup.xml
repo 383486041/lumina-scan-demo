@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Lipstick/makeup icon -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M9.5,3C7.01,3 5,5.01 5,7.5v9C5,18.99 7.01,21 9.5,21s4.5,-2.01 4.5,-4.5v-9C14,5.01 11.99,3 9.5,3zM12,16.5c0,1.38 -1.12,2.5 -2.5,2.5S7,17.88 7,16.5v-9C7,6.12 8.12,5 9.5,5S12,6.12 12,7.5v9z"/>
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M16,12v4c0,0.55 0.45,1 1,1h3c0.55,0 1,-0.45 1,-1v-4c0,-0.55 -0.45,-1 -1,-1h-3c-0.55,0 -1,0.45 -1,1z"/>
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M17,8h2v3h-2z"/>
+</vector>

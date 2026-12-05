@@ -1,0 +1,51 @@
+ext {
+    // ========== 第三方平台配置 ==========
+    // 开源示例里全部留空：请填入你自己在各开放平台申请到的值，
+    // 留空时对应的推送/登录/支付通道会自动跳过，不影响编译与基本功能。
+    UMENG_APP_KEY = ""
+    UMENG_PUSH_SECRET = ""
+
+    XIAOMI_APP_ID = ""
+    XIAOMI_APP_KEY = ""
+
+    HMS_APP_ID = ""
+
+    OPPO_APP_KEY = ""
+    OPPO_APP_SECRET = ""
+
+    VIVO_APP_ID = ""
+    VIVO_APP_KEY = ""
+
+    HONOR_APP_ID = ""
+
+    QQ_APP_ID = ""
+    QQ_APP_SECRET = ""
+
+    WX_APP_ID = ""
+    WX_APP_SECRET = ""
+
+    ALIPAY_APP_ID = ""
+
+    // ========== 后端地址（示例占位，请换成你自己的服务） ==========
+    API_BASE_URL_TEST = "https://api.example.com/dev-api/v1/"
+    API_BASE_URL_PRO = "https://api.example.com/api/v1/"
+
+    CN_HOST_URL = "https://api.example.com/"
+    EN_HOST_URL = "https://api.example.com/"
+
+    TEST_URL_PATH = "scanner-dev/"
+    PRO_URL_PATH = "scanner-prod/"
+
+    CN_H5_HOST_URL = "https://example.com/"
+    EN_H5_HOST_URL = "https://example.com/"
+
+    H5_TEST_URL_PATH = "pre-scanner/"
+    H5_PRO_URL_PATH = "prod-scanner/"
+
+    H5_TEST_PRACTICE_PATH = ""
+    H5_PRO_PRACTICE_PATH = ""
+
+    // 应用配置
+    CONFIG_APP_NAME = "光影扫描"
+    CONFIG_APP_ID = "com.example.lumiscan"
+}

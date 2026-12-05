@@ -1,0 +1,12 @@
+apply from: "$rootDir/gradleConfig/lib.gradle"
+apply from : "$rootDir/common.gradle"
+
+
+dependencies {
+    implementation androidDependencies.appCompat
+
+    api viewDependencies.ijkplayer
+    api viewDependencies.transitionsEverywhere
+    api project(":library:play:gsyVideoPlayer-proxy_cache")
+    api project(":library:play:gsyVideoPlayer-base")
+}

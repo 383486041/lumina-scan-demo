@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp"
+    android:gravity="center_vertical"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- 缩略图 -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        app:cardCornerRadius="6dp"
+        app:cardElevation="1dp"
+        app:cardBackgroundColor="#F5F5F5">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/iv_document_thumbnail"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/bg_document_thumbnail_placeholder"
+            app:shapeAppearanceOverlay="@style/DocumentThumbnailRounded6" />
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- 文档信息 -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical">
+
+        <!-- 文档标题 -->
+        <TextView
+            android:id="@+id/tv_document_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="文档标题"
+            android:textColor="@android:color/black"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <!-- 文档详情（日期 + 页数） -->
+        <TextView
+            android:id="@+id/tv_document_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="2025/05/19 15:30 · 5页"
+            android:textColor="#999999"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <!-- 选择框 -->
+    <CheckBox
+        android:id="@+id/cb_select"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="8dp"
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:button="@drawable/checkbox_selector_gray"
+        android:clickable="false"
+        android:focusable="false" />
+
+</LinearLayout>

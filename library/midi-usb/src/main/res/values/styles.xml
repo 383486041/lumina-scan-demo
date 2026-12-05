@@ -1,0 +1,8 @@
+<resources>
+  <!-- DeviceMonitorActivity 透明样式 -->
+  <style name="MIDI_Transparent" parent="Theme.AppCompat.Light.NoActionBar">
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:activityOpenEnterAnimation">@null</item>
+    <item name="android:activityCloseExitAnimation">@null</item>
+  </style>
+</resources>

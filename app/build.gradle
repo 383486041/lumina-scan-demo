@@ -1,0 +1,466 @@
+apply plugin: 'com.android.application'
+//apply plugin : 'android-aspectjx'
+apply plugin: 'kotlin-android'
+// apply plugin: 'kotlin-kapt'  // 鉂?宸茬鐢?KAPT锛屼娇鐢?KSP 鏇夸唬
+apply plugin: 'kotlin-parcelize'
+apply plugin: 'com.google.devtools.ksp'  // 鉁?浣跨敤 KSP 鏇夸唬 KAPT
+apply from: '../common.gradle'
+
+// Android 浠ｇ爜瑙勮寖鏂囨。锛歨ttps://github.com/getActivity/AndroidCodeStandard
+android {
+    // AGP 7.0+ 闇€瑕佹樉寮忔寚瀹?namespace
+    namespace CONFIG_APP_ID
+
+    // 璧勬簮鐩綍瀛樻斁鎸囧紩锛歨ttps://developer.android.google.cn/guide/topics/resources/providing-resources
+    defaultConfig {
+        // 鏃犵棝淇敼鍖呭悕锛歨ttps://www.jianshu.com/p/17327e191d2e
+        applicationId CONFIG_APP_ID
+
+        // 仅保留应用实际使用的中英文资源和主流密度资源，减少三方库的多语种冗余
+        resConfigs 'zh', 'en', 'xxhdpi'
+        // 使用非 optimize 默认规则，避免 R8 在部分旧三方 SDK 字节码上异常耗时
+        proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-sdk.pro', 'proguard-app.pro'
+
+        // API Base URL 配置（从 configs.gradle 读取）
+        // 微信 APP ID
+        buildConfigField('String', 'WX_APP_ID', '"' + WX_APP_ID + '"')
+        // 支付宝 APP ID
+        buildConfigField('String', 'ALIPAY_APP_ID', '"' + ALIPAY_APP_ID + '"')
+
+        flavorDimensions "lan", "env"
+
+        // 已移除个推配置 - 解决隐私审核问题
+        // manifestPlaceholders = [
+        //         GETUI_APPID: "w574f1CvFCAO1RK7EJO4u6",
+        // ]
+    }
+
+    // Apk 绛惧悕鐨勯偅浜涗簨锛歨ttps://www.jianshu.com/p/a1f8e5896aa2
+//     signingConfigs {
+//         config {
+//             storeFile file(StoreFile)
+//             storePassword StorePassword
+//             keyAlias KeyAlias
+//             keyPassword KeyPassword
+//             v1SigningEnabled true  // JAR签名，兼容旧设备和应用市场
+//             v2SigningEnabled true  // APK签名方案v2，Android 7.0+
+//         }
+//     }
+
+    // 鏋勫缓閰嶇疆锛歨ttps://developer.android.google.cn/studio/build/build-variants
+    buildTypes {
+        debug {
+            // 璋冭瘯妯″紡寮€鍏?
+            debuggable true
+            jniDebuggable true
+            // 绛惧悕淇℃伅閰嶇疆
+            // 璋冭瘯妯″紡涓嬪彧淇濈暀涓€绉嶆灦鏋勭殑 so 搴擄紝鎻愬崌鎵撳寘閫熷害
+            ndk {
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
+            // 鏃ュ織鎵撳嵃寮€鍏?
+            buildConfigField('boolean', 'LOG_ENABLE', '' + true + '')
+        }
+        release {
+            // 璋冭瘯妯″紡寮€鍏?
+            debuggable false
+            jniDebuggable false
+            // 鍘嬬缉瀵归綈寮€鍏?
+            zipAlignEnabled true
+            // 绉婚櫎鏃犵敤鐨勮祫婧?
+            shrinkResources true
+            // 浠ｇ爜娣锋穯寮€鍏?
+            minifyEnabled true
+            // 绛惧悕淇℃伅閰嶇疆
+            // 浠呬繚鐣欎袱绉嶆灦鏋勭殑 so 搴擄紝鏍规嵁 Bugly 缁熻寰楀嚭
+            ndk {
+                // armeabi锛氫竾閲戞补鏋舵瀯骞冲彴锛堝崰鐢ㄧ巼锛?%锛?
+                // armeabi-v7a锛氭浘缁忎富娴佺殑鏋舵瀯骞冲彴锛堝崰鐢ㄧ巼锛?0%锛?
+                // arm64-v8a锛氱洰鍓嶄富娴佹灦鏋勫钩鍙帮紙鍗犵敤鐜囷細95%锛?
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
+            // 鏃ュ織鎵撳嵃寮€鍏?
+            buildConfigField('boolean', 'LOG_ENABLE', '' + false + '')
+        }
+    }
+
+    // Exclude legacy/broken sources
+    sourceSets {
+        main {
+            java {
+                exclude 'com/example/lumiscan/ui/activity/MainActivity.java'
+            }
+        }
+    }
+
+    /*閰嶇疆娓犻亾*/
+    productFlavors {
+        CN {
+            buildConfigField('String', 'LANGUAGE', '"zh"')
+            buildConfigField('String', 'HOST_URL', '"' + CN_HOST_URL + '"')
+            buildConfigField('String', 'H5_HOST_URL', '"' + CN_H5_HOST_URL + '"')
+            dimension "lan"
+            if (!CONFIG_APP_NAME.isEmpty()) {
+                addManifestPlaceholders([
+                        'app_name': CONFIG_APP_NAME
+                ])
+            } else {
+                addManifestPlaceholders([
+                        'app_name': '蹇厰鍏旀壂鎻忕帇'
+                ])
+            }
+        }
+        EN {
+            buildConfigField('String', 'LANGUAGE', '"en"')
+            buildConfigField('String', 'HOST_URL', '"' + EN_HOST_URL + '"')
+            buildConfigField('String', 'H5_HOST_URL', '"' + EN_H5_HOST_URL + '"')
+            dimension "lan"
+            if (!CONFIG_APP_NAME.isEmpty()) {
+                addManifestPlaceholders([
+                        'app_name': CONFIG_APP_NAME
+                ])
+            } else {
+                addManifestPlaceholders([
+                        'app_name': 'Scanner Pro'
+                ])
+            }
+        }
+        Test {
+            buildConfigField('String', 'URL_PATH', '"' + TEST_URL_PATH + '"')
+            buildConfigField('String', 'URL_PATH', '"' + TEST_URL_PATH + '"')
+            buildConfigField('String', 'H5_URL_PATH', '"' + H5_TEST_URL_PATH + '"')
+            buildConfigField('String', 'H5_PRACTICE_PATH', '"' + H5_TEST_PRACTICE_PATH + '"')
+            buildConfigField('String', 'API_BASE_URL', '"' + API_BASE_URL_TEST + '"')
+            buildConfigField('boolean', 'IS_TEST_ENV', 'true')
+            dimension "env"
+        }
+        Pro {
+            buildConfigField('String', 'URL_PATH', '"' + PRO_URL_PATH + '"')
+            buildConfigField('String', 'H5_URL_PATH', '"' + H5_PRO_URL_PATH + '"')
+            buildConfigField('String', 'H5_PRACTICE_PATH', '"' + H5_PRO_PRACTICE_PATH + '"')
+            buildConfigField('String', 'API_BASE_URL', '"' + API_BASE_URL_PRO + '"')
+            buildConfigField('boolean', 'IS_TEST_ENV', 'false')
+            dimension "env"
+        }
+    }
+
+
+    packagingOptions {
+        // 鍓旈櫎杩欎釜鍖呬笅鐨勬墍鏈夋枃浠讹紙涓嶄細绉婚櫎绛惧悕淇℃伅锛?
+        exclude 'META-INF/*******'
+        // TensorFlow Lite 冲突文件
+        pickFirst 'lib/*/libtensorflowlite_jni.so'
+        // OpenCV 和 Pdfium 共用的 C++ 运行库冲突
+        pickFirst 'lib/*/libc++_shared.so'
+
+        jniLibs {
+            // 面向单 APK 分发时优先压缩 so，显著降低安装包体积
+            useLegacyPackaging true
+        }
+    }
+
+    // 不压缩 TFLite 模型文件
+    aaptOptions {
+        noCompress "tflite"
+    }
+
+    // AOP 閰嶇疆锛坋xclude 鍜?include 浜岄€変竴锛?
+    // 闇€瑕佽繘琛岄厤缃紝鍚﹀垯灏变細寮曞彂鍐茬獊锛屽叿浣撹〃鐜颁负锛?
+    // 绗竴绉嶏細缂栬瘧涓嶈繃鍘伙紝鎶ラ敊锛歫ava.util.zip.ZipException锛欳ause: zip file is empty
+    // 绗簩绉嶏細缂栬瘧鑳借繃鍘伙紝浣嗚繍琛屾椂鎶ラ敊锛欳lassNotFoundException: Didn't find class on path: DexPathList
+//    aspectjx {
+//        // 鎺掗櫎涓€浜涚涓夋柟搴撶殑鍖呭悕锛圙son銆?LeakCanary 鍜?AOP 鏈夊啿绐侊級
+//        // exclude 'androidx', 'com.google', 'com.squareup', 'org.apache', 'com.alipay', 'com.taobao', 'versions.9'
+//        // 鍙浠ヤ笅鍖呭悕鍋?AOP 澶勭悊
+//        include android.defaultConfig.applicationId
+//    }
+
+    applicationVariants.all { variant ->
+        // apk 输出文件名：前缀含日期时间与环境，便于区分
+        variant.outputs.all { output ->
+            def lanFlavor = variant.productFlavors.name.get(0)
+            def envFlavor = variant.productFlavors.name.get(1)
+            def timestamp = new Date().format('yyyyMMdd_HHmmss')
+            outputFileName = "${timestamp}_${envFlavor}_${rootProject.getName()}_${lanFlavor}_${envFlavor}_v${variant.versionName}_${variant.buildType.name}.apk"
+        }
+    }
+
+    // This is important, it will run lint checks but won't abort build
+    lintOptions {
+        abortOnError false
+        checkReleaseBuilds false
+        // 璺宠繃鑰楁椂鐨?Lint 妫€鏌?
+        checkDependencies false
+    }
+    
+    // Enable ViewBinding and Compose
+    buildFeatures {
+        viewBinding true
+        // 绂佺敤涓嶄娇鐢ㄧ殑鍔熻兘浠ュ姞閫熺紪璇?
+        buildConfig true
+        aidl false
+        renderScript false
+        resValues false
+        shaders false
+        // 启用 Jetpack Compose
+        compose true
+    }
+
+    // Compose 编译器配置
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.3"  // 匹配 Kotlin 1.9.10
+    }
+    
+    // 缂栬瘧浼樺寲
+    compileOptions {
+        // 鍚敤澧為噺缂栬瘧
+        incremental true
+    }
+    
+    // 閰嶇疆 KSP 鐢熸垚鐨勬簮浠ｇ爜鐩綍
+    applicationVariants.all { variant ->
+        variant.addJavaSourceFoldersToModel(
+            file("$buildDir/generated/ksp/${variant.name}/kotlin")
+        )
+    }
+}
+
+// ===== KSP 閰嶇疆锛堟浛浠?KAPT锛屾€ц兘鏇村ソ锛?=====
+ksp {
+    // Room Schema 瀵煎嚭浣嶇疆
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.incremental", "true")  // 鍚敤 Room 澧為噺缂栬瘧
+    arg("room.expandProjection", "true")
+}
+
+// 娣诲姞鏋勫缓渚濊禆椤癸細https://developer.android.google.cn/studio/build/dependencies
+// api 涓?implementation 鐨勫尯鍒細https://www.jianshu.com/p/8962d6ba936e
+dependencies {
+    implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
+    implementation androidDependencies.appCompat
+    implementation androidDependencies.core
+
+    // 鍩虹被灏佽
+    implementation project(':library:base')
+    // 鎺т欢灏佽
+    implementation project(':library:widget')
+    // 鍙嬬洘灏佽
+    implementation project(':library:umeng')
+
+    //facebook login
+//    implementation 'com.facebook.android:facebook-login:13.0.0'
+
+    // 鏉冮檺璇锋眰妗嗘灦锛歨ttps://github.com/getActivity/XXPermissions
+    implementation 'com.github.getActivity:XXPermissions:18.6'
+
+    // 鏍囬鏍忔鏋讹細https://github.com/getActivity/TitleBar
+    implementation 'com.github.getActivity:TitleBar:9.2'
+
+    // 鍚愬徃妗嗘灦锛歨ttps://github.com/getActivity/ToastUtils
+    implementation 'com.github.getActivity:ToastUtils:9.5'
+    
+    // FlexboxLayout锛歨ttps://github.com/google/flexbox-layout
+    implementation 'com.google.android.flexbox:flexbox:3.0.0'
+
+    // 缃戠粶璇锋眰妗嗘灦锛歨ttps://github.com/getActivity/EasyHttp
+    implementation 'com.github.getActivity:EasyHttp:10.2'
+    // OkHttp 妗嗘灦锛歨ttps://github.com/square/okhttp
+    // noinspection GradleDependency
+    implementation 'com.squareup.okhttp3:okhttp:3.12.13'
+
+    // Retrofit锛歨ttps://github.com/square/retrofit
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.11.0'
+
+    // Json 瑙ｆ瀽妗嗘灦锛歨ttps://github.com/google/gson
+//    implementation 'com.google.code.gson:gson:2.8.8'
+    // Gson 瑙ｆ瀽瀹归敊锛歨ttps://github.com/getActivity/GsonFactory
+    implementation 'com.github.getActivity:GsonFactory:5.2'
+
+    // Shape 妗嗘灦锛歨ttps://github.com/getActivity/ShapeView
+    implementation 'com.github.getActivity:ShapeView:6.0'
+
+    // AOP 鎻掍欢搴擄細https://mvnrepository.com/artifact/org.aspectj/aspectjrt
+//    implementation 'org.aspectj:aspectjrt:1.9.6'
+
+    // 鍥剧墖鍔犺浇妗嗘灦锛歨ttps://github.com/bumptech/glide
+    // 瀹樻柟浣跨敤鏂囨。锛歨ttps://github.com/Muyangmin/glide-docs-cn
+    // 鍗囩骇鍒?4.15+ 浠ュ吋瀹?Kotlin 1.8.0
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+    // 娉ㄦ剰锛氭殏鏃朵笉鍚敤 KSP 鍜?OkHttp3 闆嗘垚
+    // 绛夊悗绔疄鐜?OSS 绛惧悕 URL 鍚庯紝濡傛灉闇€瑕佽嚜瀹氫箟璇锋眰澶村啀鍚敤
+    // ksp 'com.github.bumptech.glide:ksp:4.15.1'
+    // implementation 'com.github.bumptech.glide:okhttp3-integration:4.15.1'
+//    implementation 'androidx.lifecycle:lifecycle-viewmodel-android:2.8.4'
+
+    // 娌夋蹈寮忔鏋讹細https://github.com/gyf-dev/ImmersionBar
+    implementation 'com.gyf.immersionbar:immersionbar:3.0.0'
+
+    // 鎵嬪娍 ImageView锛歨ttps://github.com/Baseflow/PhotoView
+    implementation 'com.github.Baseflow:PhotoView:2.3.0'
+
+    // Material Components for Android (Toolbar, CardView, etc.)
+    implementation 'com.google.android.material:material:1.11.0'
+    
+    // SwipeRefreshLayout - 涓嬫媺鍒锋柊
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+
+    // Bugly 寮傚父鎹曟崏锛歨ttps://bugly.qq.com/docs/user-guide/instruction-manual-android/?v=20190418140644
+//    implementation 'com.tencent.bugly:crashreport:3.4.4'
+//    implementation 'com.tencent.bugly:nativecrashreport:3.9.2'
+
+    // 鍔ㄧ敾瑙ｆ瀽搴擄細https://github.com/airbnb/lottie-android
+    // 鍔ㄧ敾璧勬簮锛歨ttps://lottiefiles.com銆乭ttps://icons8.com/animated-icons
+    implementation 'com.airbnb.android:lottie:4.1.0'
+
+    // 涓婃媺鍒锋柊涓嬫媺鍔犺浇妗嗘灦锛歨ttps://github.com/scwang90/SmartRefreshLayout
+    implementation 'com.scwang.smart:refresh-layout-kernel:2.0.3'
+    implementation 'com.scwang.smart:refresh-header-material:2.0.3'
+
+    // 鏃ュ織鎵撳嵃妗嗘灦锛歨ttps://github.com/JakeWharton/timber
+    implementation 'com.jakewharton.timber:timber:4.7.1'
+
+    // 鎸囩ず鍣ㄦ鏋讹細https://github.com/ongakuer/CircleIndicator
+    implementation 'me.relex:circleindicator:2.1.6'
+
+    // 鑵捐 MMKV锛歨ttps://github.com/Tencent/MMKV
+    implementation 'com.tencent:mmkv-static:1.2.10'
+
+
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.10"
+
+//    implementation project(":library:record")
+    implementation project(":library:jsbridge_new")
+
+    // 绉婚櫎闊充箰瑙嗛涓嶮IDI渚濊禆锛屼繚璇佹壂鎻忓簲鐢ㄦ渶灏忓彲杩愯闆?
+    // implementation project(":library:play:gsyVideoPlayer")
+    // implementation project(":library:midi-usb")
+
+//    implementation project(":library:payment")
+
+//    implementation 'com.github.caixingcun:JsBridge:2.1.3'
+
+    implementation 'com.google.code.gson:gson:2.8.8'
+
+    implementation "com.android.billingclient:billing:4.1.0"
+    implementation "com.android.billingclient:billing-ktx:4.1.0"
+
+    implementation 'com.aliyun.dpa:oss-android-sdk:2.9.11'
+
+    // 寰俊鐧诲綍
+    api 'com.tencent.mm.opensdk:wechat-sdk-android:6.8.15'
+
+    // 已移除个推SDK - 解决隐私审核问题（监听广播自启动）
+    // implementation 'com.getui:gtsdk:3.3.4.0'  //涓帹SDK
+    // implementation 'com.getui:gtc:3.2.9.0'  //涓帹鏍稿績缁勪欢
+
+    implementation 'com.github.li-xiaojun:XPopup:2.9.4'
+
+    // 鏀粯瀹濇敮浠?
+    implementation 'com.alipay.sdk:alipaysdk-android:15.8.33@aar'
+
+    //寰俊鏀粯
+//    implementation 'com.tencent.mm.opensdk:wechat-sdk-android-with-mta:'
+
+    // === 扫描应用专用依赖 ===
+
+    // ML Kit - 条码/二维码识别
+    implementation "com.google.mlkit:barcode-scanning:17.2.0"
+    // ML Kit - 文本识别（本地 OCR）
+    implementation "com.google.mlkit:text-recognition-chinese:16.0.0"
+    // ML Kit - 文本翻译（中英互译）
+    implementation "com.google.mlkit:translate:17.0.3"
+    // ML Kit - 人脸检测（本地美颜）
+    implementation "com.google.mlkit:face-detection:16.1.6"
+    // OpenCV - 图像 Inpainting 处理
+    implementation 'com.quickbirdstudios:opencv:4.5.3.0'
+
+    // Room Database - 鏁版嵁鎸佷箙鍖?
+    // 浣跨敤 2.4.3 浠ュ吋瀹?JDK 11锛屼娇鐢?KSP 鏇夸唬 KAPT
+    implementation "androidx.room:room-runtime:2.6.1"
+    implementation "androidx.room:room-ktx:2.6.1"
+    ksp "androidx.room:room-compiler:2.6.1"  // 浣跨敤 KSP 鏇夸唬 KAPT
+
+    // CameraX - 鐩告満鍔熻兘
+    implementation "androidx.camera:camera-camera2:1.3.1"
+    implementation "androidx.camera:camera-lifecycle:1.3.1"
+    implementation "androidx.camera:camera-view:1.3.1"
+
+    // Lifecycle & ViewModel
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.7.0"
+    implementation "androidx.lifecycle:lifecycle-livedata-ktx:2.7.0"
+
+    // WorkManager - 后台定期/约束任务
+    implementation "androidx.work:work-runtime-ktx:2.9.0"
+
+    // Print - 打印功能
+    implementation "androidx.print:print:1.0.0"
+
+    // Coroutines
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3"
+
+    // DataStore - 鏇夸唬SharedPreferences
+    implementation "androidx.datastore:datastore-preferences:1.0.0"
+
+    // === Jetpack Compose ===
+    def composeBom = platform('androidx.compose:compose-bom:2024.02.00')
+    implementation composeBom
+
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.runtime:runtime'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.activity:activity-compose:1.8.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.7.0'
+
+    // Coil for async image loading in Compose
+    implementation 'io.coil-kt:coil-compose:2.5.0'
+
+    // Debug tooling for Compose
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+
+    // PDF澶勭悊 - Android鍘熺敓PDF鏀寔
+    // 娉ㄦ剰锛歅DFBox-Android鍜宨Text闇€瑕佹牴鎹疄闄呬娇鐢ㄦ儏鍐甸€夋嫨
+    // implementation "com.tom-roush:pdfbox-android:2.0.27.0"
+    // PDF Viewer - ????PDF??
+    implementation 'com.github.barteksc:android-pdf-viewer:3.2.0-beta.1'
+
+    // PhotoEditor - ??????Maven Central?
+    implementation 'com.burhanrashid52:photoeditor:3.0.1'
+
+    // Apache POI - Word/Excel文件合并
+    implementation 'org.apache.poi:poi:5.2.3'
+    implementation('org.apache.poi:poi-ooxml:5.2.3') {
+        exclude group: 'org.apache.xmlgraphics', module: 'batik-all'
+        exclude group: 'org.apache.santuario', module: 'xmlsec'
+        exclude group: 'de.rototor.pdfbox', module: 'graphics2d'
+        exclude group: 'org.bouncycastle'
+    }
+    implementation 'org.apache.poi:poi-scratchpad:5.2.3'
+    // TXT 编码探测（探测库优先）
+    implementation 'com.github.albfernandez:juniversalchardet:2.5.0'
+
+
+    // uCrop - 鍥剧墖瑁佸壀搴?
+    implementation 'com.github.yalantis:ucrop:2.2.8'
+
+    // PdfBox-Android - 生成带可编辑文本层的 PDF（Android 兼容版本）
+    implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
+
+    // PictureSelector - 图片选择器（支持直接多选模式）
+    implementation 'io.github.lucksiege:pictureselector:v3.11.2'
+
+    // OverScroll - iOS风格弹性回弹效果 (使用自定义实现)
+
+    // OpenCV灏嗛€氳繃涓嬭浇SDK鎵嬪姩闆嗘垚鍒發ibs鐩綍
+
+    // 鍐呭瓨娉勬紡鐩戞祴妗嗘灦锛歨ttps://github.com/square/leakcanary
+//    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.7'
+//    previewImplementation 'com.squareup.leakcanary:leakcanary-android:2.7'
+}

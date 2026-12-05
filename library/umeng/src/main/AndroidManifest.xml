@@ -1,0 +1,75 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.pianolog.umeng">
+
+    <!-- 共同权限 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application>
+
+        <!-- 友盟 Key（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="UM_KEY"
+            android:value="${UM_KEY}" />
+
+        <!-- 友盟推送 Message Secret（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="UMENG_MESSAGE_SECRET"
+            android:value="${UMENG_PUSH_SECRET}" />
+
+        <!-- QQ AppId（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="QQ_ID"
+            android:value="${QQ_ID}" />
+        <!-- QQ Secret（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="QQ_SECRET"
+            android:value="${QQ_SECRET}" />
+
+        <!-- 微信 AppId（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="WX_ID"
+            android:value="${WX_ID}" />
+        <!-- 微信 Secret（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="WX_SECRET"
+            android:value="${WX_SECRET}" />
+
+        <!-- 友盟社会化 -->
+
+        <!-- ========== 厂商推送通道配置 ========== -->
+        <!-- 小米推送：通过代码注册，无需 meta-data -->
+
+        <!-- 华为推送（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="com.huawei.hms.client.appid"
+            android:value="appid=${HMS_APP_ID}" />
+
+        <!-- OPPO 推送：通过代码注册，无需 meta-data -->
+
+        <!-- vivo 推送（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="com.vivo.push.app_id"
+            android:value="${VIVO_APP_ID}" />
+        <meta-data
+            android:name="com.vivo.push.api_key"
+            android:value="${VIVO_APP_KEY}" />
+
+        <!-- 荣耀推送（请在 Gradle 中配置，请不要在此处修改） -->
+        <meta-data
+            android:name="com.hihonor.push.app_id"
+            android:value="${HONOR_APP_ID}" />
+
+    </application>
+
+    <!-- Android 11 软件包可见性适配：https://developer.android.google.cn/about/versions/11/privacy/package-visibility -->
+    <queries>
+        <!-- 手机 QQ 的包名 -->
+        <package android:name="com.tencent.mobileqq" />
+        <!-- 微信的包名 -->
+        <package android:name="com.tencent.mm" />
+    </queries>
+
+</manifest>

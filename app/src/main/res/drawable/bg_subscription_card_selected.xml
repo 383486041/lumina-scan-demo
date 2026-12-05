@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 选中边框 - 红色渐变 (从粉红到红色，135度角) -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="135"
+                android:startColor="#FA8989"
+                android:endColor="#F12A2A" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <!-- 内部渐变背景 -->
+    <item
+        android:left="1.5dp"
+        android:top="1.5dp"
+        android:right="1.5dp"
+        android:bottom="1.5dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="315"
+                android:startColor="#FFEFD6"
+                android:centerColor="#FFF6E8"
+                android:endColor="#FFFBF5" />
+            <corners android:radius="14.5dp" />
+        </shape>
+    </item>
+</layer-list>

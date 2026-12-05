@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <!-- Semi-transparent circle background -->
+    <path
+        android:fillColor="#99000000"
+        android:pathData="M14,14m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
+    <!-- Down arrow shaft (filled rect) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13,8h2v7h-2z" />
+    <!-- Down arrow head (filled triangle) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,18l-4,-4h8z" />
+    <!-- Bottom line (filled rect) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9,19.5h10v1.5h-10z" />
+</vector>

@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 底层：使用背景图片 -->
+    <item>
+        <bitmap
+            android:src="@mipmap/bg_login_portrait"
+            android:gravity="fill" />
+    </item>
+</layer-list>

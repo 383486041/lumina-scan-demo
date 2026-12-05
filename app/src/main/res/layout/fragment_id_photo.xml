@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Face Guide Overlay -->
+    <ImageView
+        android:id="@+id/faceGuideView"
+        android:layout_width="326dp"
+        android:layout_height="290dp"
+        android:layout_gravity="center"
+        android:src="@drawable/guide1"
+        android:scaleType="fitXY" />
+
+
+    <!-- Floating Spec Selector (Top Center) -->
+    <LinearLayout
+        android:id="@+id/llSpecSelector"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_black_radius_20"
+        android:backgroundTint="#80000000"
+        android:paddingHorizontal="12dp">
+
+        <TextView
+            android:id="@+id/tvCurrentSpec"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="一寸照 (25x35mm)"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"/>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="12dp"
+            android:background="#FFFFFF"
+            android:layout_marginHorizontal="8dp"/>
+
+        <TextView
+            android:id="@+id/tvSelectSpec"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="其他规格 ▼"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"/>
+    </LinearLayout>
+
+
+</FrameLayout>

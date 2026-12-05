@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Office 转换图标 -->
+    <path
+        android:fillColor="#4A90E2"
+        android:pathData="M6,2C4.9,2 4,2.9 4,4v16c0,1.1 0.9,2 2,2h8l6,-6V4c0,-1.1 -0.9,-2 -2,-2H6zM13,9V3.5L18.5,9H13z"/>
+    <path
+        android:fillColor="#2171C7"
+        android:pathData="M7,7h4v1.5H7zM7,10h6v1.5H7zM7,13h4v1.5H7z"/>
+    <path
+        android:fillColor="#4A90E2"
+        android:pathData="M14,14v6l6,-6h-6z"/>
+</vector>

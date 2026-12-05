@@ -1,0 +1,98 @@
+// AndroidProject-Kotlin 版本：v13.1
+// 导入配置文件
+apply from : 'configs.gradle'
+apply from: "gradleConfig/dependencies.gradle"
+
+buildscript {
+
+    // 导入通用的 Maven 库配置
+    apply from : 'maven.gradle'
+
+    repositories {
+        // 腾讯云镜像（稳定性较好）
+        maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
+        // 阿里云云效仓库（Gradle 插件）：https://maven.aliyun.com/mvn/guide
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        // Google Maven 仓库 - KSP 插件需要
+        google()
+        mavenCentral()
+        addCommonMaven(repositories)
+    }
+
+    // Studio 插件推荐：https://github.com/getActivity/StudioPlugins
+    dependencies {
+        // Gradle 插件版本说明：https://developer.android.google.cn/studio/releases/gradle-plugin.html#updating-plugin
+        // AGP 7.4.2 兼容 Gradle 7.6.1 和 compileSdk 34
+        classpath 'com.android.tools.build:gradle:7.4.2'
+        // Kotlin 插件：https://plugins.jetbrains.com/plugin/6954-kotlin
+        // 升级 Kotlin 以兼容 AGP 7.4
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.10'
+        // KSP 插件 - 替代 KAPT，更好的 JDK 11 兼容性
+        classpath 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:1.9.10-1.0.13'
+        // AOP 配置插件：https://github.com/HujiangTechnology/gradle_plugin_android_aspectjx
+        classpath 'com.hujiang.aspectjx:gradle-android-plugin-aspectjx:2.0.10'
+    }
+}
+
+allprojects {
+
+    repositories {
+        // JitPack 远程仓库（必须在镜像之前，用于 com.github.* 依赖）
+        maven { url 'https://jitpack.io' }
+        // 腾讯云镜像（稳定性较好）
+        maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
+        // 阿里云镜像
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        addCommonMaven(repositories)
+        // 友盟远程仓库
+        maven { url 'https://repo1.maven.org/maven2' }
+        // 友盟厂商推送 SDK 仓库
+        maven { url 'https://developer.huawei.com/repo/' }
+        // 个推
+        maven { url "https://mvn.getui.com/nexus/content/repositories/releases/" }
+    }
+
+    tasks.withType(JavaCompile) {
+        // 设置全局编码
+        options.encoding = 'UTF-8'
+        // 启用增量编译
+        options.incremental = true
+        // 优化编译性能
+        options.fork = true
+    }
+    tasks.withType(Javadoc) {
+        // 设置文档编码
+        options {
+            encoding 'UTF-8'
+            charSet 'UTF-8'
+            links 'http://docs.oracle.com/javase/7/docs/api'
+        }
+    }
+    
+    // Kotlin 编译优化
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions {
+            // 启用增量编译
+            incremental = true
+            // JVM 目标版本
+            jvmTarget = "1.8"
+            // 优化编译性能
+            freeCompilerArgs += [
+                "-Xjvm-default=all",
+                "-opt-in=kotlin.RequiresOptIn"
+            ]
+        }
+    }
+
+    // 将构建文件统一输出到项目根目录下的 build 文件夹
+    setBuildDir(new File(rootDir, "build/${path.replaceAll(':', '/')}"))
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

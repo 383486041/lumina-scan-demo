@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accept all device VID/PID combinations -->
+  <usb-device />
+  <!--eg:    <usb-device vendor-id="4292" product-id="33485"/>-->
+</resources>

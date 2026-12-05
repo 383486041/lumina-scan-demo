@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="0dp"
+    app:cardBackgroundColor="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- 头部：规格名称 + 展开箭头 -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="16dp">
+
+            <TextView
+                android:id="@+id/tv_spec_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="一寸照"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="#333333"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/iv_expand_arrow"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                tools:text="一寸照" />
+
+            <ImageView
+                android:id="@+id/iv_expand_arrow"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_arrow_down"
+                app:tint="#999999"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- 展开内容区域 -->
+        <LinearLayout
+            android:id="@+id/layout_expand_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp"
+            tools:visibility="visible">
+
+            <!-- 尺寸信息行 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <!-- 尺寸 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="尺寸"
+                        android:textSize="12sp"
+                        android:textColor="#999999" />
+                    <TextView
+                        android:id="@+id/tv_size_mm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="25x35mm"
+                        android:textSize="12sp"
+                        android:textColor="#333333"
+                        android:layout_marginStart="8dp"
+                        tools:text="25x35mm" />
+                </LinearLayout>
+
+                <!-- 像素 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="像素"
+                        android:textSize="12sp"
+                        android:textColor="#999999" />
+                    <TextView
+                        android:id="@+id/tv_size_px"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="295x413 px"
+                        android:textSize="12sp"
+                        android:textColor="#333333"
+                        android:layout_marginStart="8dp"
+                        tools:text="295x413 px" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- 分辨率和大小 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <!-- 分辨率 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="分辨率"
+                        android:textSize="12sp"
+                        android:textColor="#999999" />
+                    <TextView
+                        android:id="@+id/tv_dpi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="300dpi"
+                        android:textSize="12sp"
+                        android:textColor="#333333"
+                        android:layout_marginStart="8dp"
+                        tools:text="300dpi" />
+                </LinearLayout>
+
+                <!-- 大小 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="大小"
+                        android:textSize="12sp"
+                        android:textColor="#999999" />
+                    <TextView
+                        android:id="@+id/tv_file_size"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="无限制"
+                        android:textSize="12sp"
+                        android:textColor="#333333"
+                        android:layout_marginStart="8dp"
+                        tools:text="无限制" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- 背景色选择 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="背景色"
+                    android:textSize="12sp"
+                    android:textColor="#999999" />
+
+                <!-- 背景色选项 -->
+                <LinearLayout
+                    android:id="@+id/layout_bg_colors"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginStart="8dp">
+
+                    <View
+                        android:id="@+id/color_blue"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:background="@drawable/bg_color_circle_blue" />
+
+                    <View
+                        android:id="@+id/color_red"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:background="@drawable/bg_color_circle_red"
+                        android:layout_marginStart="8dp" />
+
+                    <View
+                        android:id="@+id/color_white"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:background="@drawable/bg_color_circle_white"
+                        android:layout_marginStart="8dp" />
+
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 去拍摄按钮 -->
+            <TextView
+                android:id="@+id/btn_take_photo"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="去拍摄"
+                android:textSize="15sp"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:background="@drawable/bg_button_blue_rounded" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>

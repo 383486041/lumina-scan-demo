@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 默认分割线大小 -->
+    <dimen name="line_size">1px</dimen>
+
+    <!-- 默认按钮的圆角大小 -->
+    <dimen name="button_circle_size">999dp</dimen>
+
+    <!-- 通用对话框圆角大小 -->
+    <dimen name="dialog_ui_round_size">15dp</dimen>
+    <dimen name="dp_441">441dp</dimen>
+    <dimen name="dp_407">407dp</dimen>
+    <dimen name="dp_415">415dp</dimen>
+    <dimen name="dp_385">385dp</dimen>
+    
+    <!-- 负值边距 -->
+    <dimen name="dp_minus_8">-8dp</dimen>
+    
+    <!-- 难度指示器圆点大小 -->
+    <dimen name="difficulty_dot_size">5dp</dimen>
+
+    <!-- 页面指示器圆点 -->
+    <dimen name="indicator_dot_size">8dp</dimen>
+    <dimen name="indicator_dot_margin">4dp</dimen>
+
+    <!-- 缩略图顶部间距 -->
+    <dimen name="thumbnail_margin_top">10dp</dimen>
+
+    <!-- PDF 编辑底部操作区固定高度（避免预览区随面板变化） -->
+    <dimen name="pdf_edit_bottom_panel_height">200dp</dimen>
+
+</resources>

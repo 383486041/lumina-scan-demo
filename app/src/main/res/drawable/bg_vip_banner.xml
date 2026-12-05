@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base rounded gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#3D8BFF"
+                android:endColor="#1D5CFF"
+                android:angle="0" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+
+    <!-- Decorative soft circle (top-right) -->
+    <item android:gravity="right|top" android:right="-24dp" android:top="-24dp">
+        <shape android:shape="oval">
+            <size android:width="180dp" android:height="180dp" />
+            <gradient
+                android:type="radial"
+                android:gradientRadius="120dp"
+                android:centerColor="#22FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Decorative soft circle (right) -->
+    <item android:gravity="right|center_vertical" android:right="-40dp">
+        <shape android:shape="oval">
+            <size android:width="220dp" android:height="220dp" />
+            <gradient
+                android:type="radial"
+                android:gradientRadius="140dp"
+                android:centerColor="#1AFFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

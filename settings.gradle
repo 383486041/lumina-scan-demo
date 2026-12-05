@@ -1,0 +1,13 @@
+include ':app'
+include ':library:base'
+include ':library:widget'
+include ':library:umeng'
+include ':library:jsbridge_new'
+// 为减少依赖体积与冲突，暂不引入音乐相关模块
+// include ':library:midi-usb'
+// include ':library:play:gsyVideoPlayer'
+// include ':library:play:gsyVideoPlayer-java'
+// include ':library:play:gsyVideoPlayer-armv7a'
+// include ':library:play:gsyVideoPlayer-armv64'
+
+rootProject.name = "LuminaScan"

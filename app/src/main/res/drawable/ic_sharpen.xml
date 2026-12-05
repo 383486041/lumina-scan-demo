@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 锐化图标 - 三角形/钻石形状表示锐利 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2L4,12l8,10l8,-10L12,2zM12,5.5l5,6.5l-5,6.5L7,12L12,5.5z" />
+</vector>

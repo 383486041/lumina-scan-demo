@@ -1,0 +1,6 @@
+apply from: "$rootDir/gradleConfig/lib.gradle"
+apply from : "$rootDir/common.gradle"
+
+dependencies {
+    api viewDependencies.ijkplayer
+}
