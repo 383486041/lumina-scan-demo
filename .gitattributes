@@ -1,0 +1,39 @@
+* text=auto eol=lf
+
+# 文本（按语言显式声明，避免跨平台换行噪音）
+*.kt      text eol=lf
+*.java    text eol=lf
+*.ets     text eol=lf
+*.ts      text eol=lf
+*.json    text eol=lf
+*.json5   text eol=lf
+*.xml     text eol=lf
+*.gradle  text eol=lf
+*.md      text eol=lf
+*.pro     text eol=lf
+*.txt     text eol=lf
+
+# 二进制
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.webp    binary
+*.gif     binary
+*.ttf     binary
+*.otf     binary
+*.so      binary
+*.a       binary
+*.dll     binary
+*.jar     binary
+*.har     binary
+*.aar     binary
+*.zip     binary
+*.hap     binary
+*.p12     binary
+*.p7b     binary
+*.cer     binary
+*.jks     binary
+*.keystore binary
+
+# 大体积二进制在 diff 中只显示统计
+*.so binary diff=stat

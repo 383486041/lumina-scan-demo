@@ -1,0 +1,46 @@
+# ---- 通用 ----
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# ---- HarmonyOS / DevEco ----
+.hvigor/
+.cxx/
+.preview/
+build/
+**/build/
+oh_modules/
+**/oh_modules/
+*.hap
+*.app
+*.p7b
+*.p12
+*.cer
+signing/
+证书文件/
+local.properties
+
+# ---- Android / Gradle ----
+.gradle/
+**/.gradle/
+gradle/wrapper/dists/
+**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ---- IDE ----
+.idea/
+.vscode/
+.claude/
+.qwen/
+.codex-temp/
+
+# ---- 本地配置 ----
+local.properties
+*.iml
